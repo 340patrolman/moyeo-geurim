@@ -24,6 +24,7 @@
 <link rel="stylesheet" href="feel.css">
 <script src="feel.js"></script>
 <script src="bloom.js"></script>
+<script src="music.js" defer></script>
 <style>
 :root{
   /* 배치: 한 줄기 세로 화보. 색·글꼴 값은 feel.css 가 느낌(모자이크·색감·질감)마다 정한다. */
@@ -116,6 +117,9 @@ button{font:inherit;color:inherit;cursor:pointer}
 /* ── 보는 느낌 설정(아래에서 올라오는 판) ── */
 .tabs button{background:none;border:0;color:var(--tab-fg);font-size:13px;padding:8px 14px;border-radius:999px;white-space:nowrap}
 .tabs a{padding-left:14px;padding-right:14px}
+.tabs button[data-music]{padding-left:11px;padding-right:11px;opacity:.6}
+.tabs button[data-music].on{opacity:1;background:var(--tab-on);color:var(--tab-on-fg)}
+.no-music [data-music]{display:none}
 .setup{position:fixed;inset:0;z-index:60;background:rgba(8,9,10,.5);display:flex;align-items:flex-end;justify-content:center}
 .setup[hidden]{display:none}
 .setup-box{background:var(--bg);color:var(--fg);width:100%;max-width:520px;border-radius:18px 18px 0 0;padding:18px 20px 26px;display:grid;gap:18px;max-height:88vh;overflow:auto;box-shadow:0 -12px 40px rgba(0,0,0,.3)}
@@ -318,6 +322,7 @@ button{font:inherit;color:inherit;cursor:pointer}
   <a href="#works">작품</a>
   <a href="#artist">작가</a>
   <button type="button" id="setOpen">설정</button>
+  <button type="button" data-music aria-label="배경 소리" aria-pressed="false">♪</button>
 </nav>
 
 <div class="setup" id="setup" role="dialog" aria-modal="true" aria-label="보는 느낌 설정" hidden>
