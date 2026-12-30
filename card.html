@@ -23,7 +23,7 @@ button,input{font:inherit;color:inherit}
 .head{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
 .year{font-family:var(--display);font-size:14px;letter-spacing:.3em;color:var(--muted)}
 .plate{position:relative;border-radius:var(--radius);overflow:hidden;background:radial-gradient(120% 90% at 50% 42%,#fff 0%,var(--tint) 100%)}
-.plate img{display:block;width:100%;height:auto;mix-blend-mode:multiply;animation:rise 1.6s cubic-bezier(.2,.8,.2,1) both}
+.plate img{display:block;width:100%;height:auto;mix-blend-mode:multiply;animation:rise 2.4s cubic-bezier(.3,.6,.2,1) both}
 @keyframes rise{from{opacity:0;transform:translateY(10px) scale(.985)}to{opacity:1;transform:none}}
 .picks{display:flex;justify-content:center;gap:10px}
 .picks button{width:34px;height:34px;border-radius:50%;border:2px solid transparent;padding:0;cursor:pointer;background:var(--c);box-shadow:0 0 0 1px var(--line)}
@@ -58,7 +58,7 @@ body[data-view="tile"] .plate{background:#dedcd3}
 body[data-view="tile"] .plate img, body[data-view="fly"] .plate img{display:none}
 .tess{display:none}
 body[data-view="tile"] .tess{display:grid;gap:3px;padding:3px}
-.tess i{background-repeat:no-repeat;background-color:#fff;border-radius:1.5px;animation:lay .7s cubic-bezier(.2,.8,.2,1) both}
+.tess i{background-repeat:no-repeat;background-color:#fff;border-radius:1.5px;animation:lay 1.3s cubic-bezier(.3,.6,.2,1) both}
 @keyframes lay{from{opacity:0;transform:scale(.6) rotate(var(--r))}to{opacity:1;transform:none}}
 :root[data-t="mosaic"] .open{border-radius:0;clip-path:polygon(10px 0,100% 0,100% calc(100% - 10px),calc(100% - 10px) 100%,0 100%,0 10px)}
 
@@ -139,7 +139,7 @@ function rng(seed){return ()=>(seed=(seed*1664525+1013904223)>>>0)/4294967296}
 function layTiles(w){
   const cols=8, rows=Math.max(4,Math.round(cols*w[5]/w[4])), rand=rng(k*97+13); let h="";
   for(let r=0;r<rows;r++)for(let c=0;c<cols;c++)
-    h+=`<i style="background-image:url('${w[0]}');background-size:${cols*100}% ${rows*100}%;background-position:${(c/(cols-1)*100).toFixed(2)}% ${(r/(rows-1)*100).toFixed(2)}%;--r:${((rand()-.5)*24).toFixed(1)}deg;animation-delay:${(rand()*1.1).toFixed(2)}s"></i>`;
+    h+=`<i style="background-image:url('${w[0]}');background-size:${cols*100}% ${rows*100}%;background-position:${(c/(cols-1)*100).toFixed(2)}% ${(r/(rows-1)*100).toFixed(2)}%;--r:${((rand()-.5)*24).toFixed(1)}deg;animation-delay:${(rand()*2.2).toFixed(2)}s"></i>`;
   tess.style.gridTemplateColumns=`repeat(${cols},1fr)`; tess.style.aspectRatio=w[4]+" / "+w[5];
   tess.setAttribute("aria-label",w[6]); tess.innerHTML=h;
 }

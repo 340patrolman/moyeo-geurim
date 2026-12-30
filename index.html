@@ -102,7 +102,9 @@ button{font:inherit;color:inherit;cursor:pointer}
 
 /* ── 확대 보기 ── */
 .viewer{position:fixed;inset:0;z-index:50;background:var(--porcelain);display:none;flex-direction:column}
-.viewer.open{display:flex}
+.viewer.open{display:flex;animation:vin .9s ease both}
+@keyframes vin{from{opacity:0}to{opacity:1}}
+.vstage{transition:opacity .7s ease}
 .viewer header{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 16px;border-bottom:1px solid var(--line)}
 .viewer .vt{font-family:var(--display);font-size:16px}
 .viewer .vs{font-size:12px;color:var(--muted)}
@@ -395,7 +397,7 @@ function glaze(img){
       T.push({t, delay:Math.hypot(cx-ox,cy-oy)/far*.62+rand()*.14});
     }
   }
-  const D=2800, t0=performance.now();
+  const D=5200, t0=performance.now();
   (function frame(now){
     const p=(now-t0)/D;
     if(p>=1){ s.done(); return; }
@@ -414,7 +416,7 @@ function glaze(img){
 function light(img){
   const s = setup(img); if(!s) return;
   const {ctx,W,H} = s, cx=W*.5, cy=H*.55, far=Math.hypot(W,H)*.75;
-  const D=2600, t0=performance.now();
+  const D=5000, t0=performance.now();
   (function frame(now){
     const p=(now-t0)/D;
     if(p>=1){ s.done(); return; }
@@ -454,7 +456,7 @@ function shards(img){
     }
   }
   box.appendChild(cv); img.style.visibility="hidden";
-  const D=2100, t0=performance.now();
+  const D=4400, t0=performance.now();
   (function frame(now){
     const p=(now-t0)/D;
     ctx.clearRect(0,0,W,H);
@@ -503,7 +505,7 @@ showMode();
 let cycleTimer=0, cycleKeep=null;
 function cycleCover(){
   clearTimeout(cycleTimer);
-  const seq=["bloom","glaze","light","shards"], wait={bloom:5700, glaze:3300, light:3100, shards:2700};
+  const seq=["bloom","glaze","light","shards"], wait={bloom:6200, glaze:6000, light:5800, shards:5200};
   if(cycleKeep===null) cycleKeep=mode;
   let i=0;
   (function next(){
@@ -535,10 +537,14 @@ function stopTour(){ clearTimeout(tourTimer); tourAt=-1; }
 function tourStep(i){
   clearTimeout(tourTimer);
   if(i>=WORKS.length){ closeViewer(); return; }
-  tourAt=i; shown.delete(WORKS[i].shots[0][0]);
-  vStage.querySelectorAll("canvas").forEach(c=>c.remove()); vImg.style.visibility=""; vImg._busy=false;
-  openViewer(i,0,TOUR_FX[i%4]);
-  tourTimer=setTimeout(()=>tourStep(i+1), calm ? 3200 : 7800);
+  /* 다음 작품으로 넘어갈 때는 무대가 스르르 어두워졌다가 다시 밝아진다 */
+  const swap=()=>{
+    tourAt=i; shown.delete(WORKS[i].shots[0][0]);
+    vStage.querySelectorAll("canvas").forEach(c=>c.remove()); vImg.style.visibility=""; vImg._busy=false;
+    openViewer(i,0,TOUR_FX[i%4]); vStage.style.opacity="1";
+    tourTimer=setTimeout(()=>tourStep(i+1), calm ? 4200 : 11500);
+  };
+  if(viewer.classList.contains("open") && tourAt>=0){ vStage.style.opacity="0"; tourTimer=setTimeout(swap, 750); } else swap();
 }
 /* 크게 볼 때: 꽃이 있는 자리로 바짝 다가간 채 자개 조각이 붙어 작품이 완성되고, 다 붙으면 물러나 전체를 보여 준다. 사진마다 한 번만.
    폰(세로 화면)에서는 사진이 작게 보이므로 더 바짝 다가간다. 꽃 자리를 적어 두지 않은 사진은 사진 조각이 모이는 것으로 대신한다. */
@@ -557,10 +563,13 @@ function playOnce(w,si,fx){
   const go=()=>{ if(!viewer.classList.contains("open") || vImg.getAttribute("src")!==src) return;
     shown.add(src); vImg._busy=false;
     const D=6200, f=(si===0 && w.focus) ? w.focus[0] : [50,55], Z=innerHeight>innerWidth ? 2.2 : 1.35;
-    vFit.style.transformOrigin=f[0]+"% "+f[1]+"%"; vFit.style.transform="scale("+Z+")";
+    vFit.style.transformOrigin=f[0]+"% "+f[1]+"%"; vFit.style.transform="scale("+Z+")";   // 다가간 크기에서 재야 조각이 또렷하다
     if(fx==="glaze") glaze(vImg); else if(fx==="light") light(vImg); else if(fx==="shards") shards(vImg);
     else if(!(window.BLOOM && BLOOM.run(vImg,{pearl:1.5,duration:D}))) shards(vImg);
-    vTimer=setTimeout(()=>{ vFit.style.transition="transform 2.6s cubic-bezier(.3,.6,.2,1)"; vFit.style.transform="none"; }, D*.6); };
+    /* 시점은 천천히: 전체에서 꽃 쪽으로 스르르 다가갔다가, 다 붙으면 더 천천히 물러난다 */
+    vFit.style.transform="none"; void vFit.offsetWidth;
+    vFit.style.transition="transform 2.4s cubic-bezier(.4,0,.2,1)"; vFit.style.transform="scale("+Z+")";
+    vTimer=setTimeout(()=>{ vFit.style.transition="transform 4.6s cubic-bezier(.4,0,.2,1)"; vFit.style.transform="none"; }, D*.66); };
   if(vImg.complete && vImg.naturalWidth) requestAnimationFrame(go); else vImg.addEventListener("load",()=>requestAnimationFrame(go),{once:true});
 }
 addEventListener("resize",fitViewer);
@@ -575,7 +584,7 @@ function openViewer(wi,si,fx){
   document.getElementById("vClose").focus();
   vShot=s; fitViewer(); playOnce(w,si,fx);
 }
-function closeViewer(){stopTour();calmViewer();vStage.querySelectorAll("canvas").forEach(c=>c.remove());vImg.style.visibility="";vImg._busy=false;viewer.classList.remove("open");document.body.style.overflow="";if(lastFocus)lastFocus.focus()}
+function closeViewer(){stopTour();vStage.style.opacity="1";calmViewer();vStage.querySelectorAll("canvas").forEach(c=>c.remove());vImg.style.visibility="";vImg._busy=false;viewer.classList.remove("open");document.body.style.overflow="";if(lastFocus)lastFocus.focus()}
 list.addEventListener("click",e=>{const b=e.target.closest("button[data-w]");if(b)openViewer(+b.dataset.w,+b.dataset.s)});
 document.getElementById("vClose").addEventListener("click",closeViewer);
 addEventListener("keydown",e=>{if(e.key==="Escape"&&viewer.classList.contains("open"))closeViewer()});
