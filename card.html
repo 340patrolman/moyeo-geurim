@@ -10,46 +10,73 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&family=Noto+Sans+KR:wght@300;400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="feel.css">
+<script src="feel.js"></script>
 <style>
-:root{
-  /* 배치: 유약 빛 바탕 한 장. 위에 그릇, 아래에 인사. 그릇을 바꾸면 바탕 빛도 따라 바뀐다. */
-  color-scheme: light;
-  --tint:#dceef7; --ink:#15171a; --celadon:#2c7a77; --muted:#596165; --line:rgba(21,23,26,.16);
-  --display:"Gowun Batang","Noto Serif KR","Nanum Myeongjo",Batang,serif;
-  --body:"Noto Sans KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif;
-}
+/* 배치: 한 장짜리 연하장. 위에 그릇, 아래에 인사. 느낌(모자이크·색감·질감)에 따라 그릇을 올리는 방식이 달라진다. */
 *{box-sizing:border-box;margin:0;padding:0}
-body{min-height:100vh;background:var(--tint);color:var(--ink);font-family:var(--body);font-weight:300;line-height:1.75;word-break:keep-all;transition:background .8s ease;display:flex;justify-content:center;padding:20px 16px 40px}
+body{min-height:100vh;background-color:var(--bg);color:var(--fg);font-family:var(--body);font-weight:300;line-height:1.75;word-break:keep-all;display:flex;justify-content:center;padding:18px 16px 44px;transition:background-color .8s ease}
 button,input{font:inherit;color:inherit}
-:focus-visible{outline:2px solid var(--celadon);outline-offset:3px}
+:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
 .card{width:100%;max-width:520px;display:grid;gap:22px;align-content:start}
-.year{font-family:var(--display);font-size:14px;letter-spacing:.3em;color:var(--muted);text-align:center;padding-top:8px}
-.plate{border-radius:6px;overflow:hidden;background:radial-gradient(120% 90% at 50% 42%,#fff 0%,var(--tint) 100%);transition:background .8s ease}
+.head{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.year{font-family:var(--display);font-size:14px;letter-spacing:.3em;color:var(--muted)}
+.plate{position:relative;border-radius:var(--radius);overflow:hidden;background:radial-gradient(120% 90% at 50% 42%,#fff 0%,var(--tint) 100%)}
 .plate img{display:block;width:100%;height:auto;mix-blend-mode:multiply;animation:rise 1.6s cubic-bezier(.2,.8,.2,1) both}
-@keyframes rise{from{opacity:.0;transform:translateY(10px) scale(.985)}to{opacity:1;transform:none}}
+@keyframes rise{from{opacity:0;transform:translateY(10px) scale(.985)}to{opacity:1;transform:none}}
 .picks{display:flex;justify-content:center;gap:10px}
-.picks button{width:34px;height:34px;border-radius:50%;border:2px solid transparent;padding:0;cursor:pointer;background:var(--c)}
-.picks button[aria-pressed="true"]{border-color:var(--ink)}
+.picks button{width:34px;height:34px;border-radius:50%;border:2px solid transparent;padding:0;cursor:pointer;background:var(--c);box-shadow:0 0 0 1px var(--line)}
+.picks button[aria-pressed="true"]{border-color:var(--fg)}
 .hello{text-align:center}
 .hello h1{font-family:var(--display);font-weight:400;font-size:clamp(28px,8vw,38px);letter-spacing:.06em;line-height:1.35;text-wrap:balance}
 .hello p{margin-top:14px;font-family:var(--display);font-size:16px;line-height:1.9;text-wrap:balance}
 .from{margin-top:18px;font-size:15px}
 .from:empty{display:none}
+.chips{max-width:260px;margin:0 auto;width:100%}
 .credit{text-align:center;font-size:12.5px;color:var(--muted)}
-.open{display:block;text-align:center;text-decoration:none;background:var(--ink);color:#fff;border-radius:999px;padding:13px 20px;font-size:15px;font-weight:400}
+.open{display:block;text-align:center;text-decoration:none;background:var(--fg);color:var(--bg);border-radius:999px;padding:13px 20px;font-size:15px;font-weight:400}
 .send{border-top:1px solid var(--line);padding-top:18px;display:grid;gap:10px}
 .send label{font-size:13px;color:var(--muted)}
 .row{display:flex;gap:8px;flex-wrap:wrap}
-.row input{flex:1;min-width:0;border:1px solid var(--line);border-radius:8px;background:rgba(255,255,255,.7);padding:10px 12px;font-size:16px}
-.row button{border:1px solid var(--ink);background:none;border-radius:8px;padding:10px 14px;cursor:pointer;font-size:14px;white-space:nowrap}
+.row input{flex:1;min-width:0;border:1px solid var(--line);border-radius:8px;background:var(--panel);padding:10px 12px;font-size:16px}
+.row button{border:1px solid var(--fg);background:none;border-radius:8px;padding:10px 14px;cursor:pointer;font-size:14px;white-space:nowrap}
 .msg{font-size:12.5px;color:var(--muted);min-height:1.4em;overflow-wrap:anywhere}
-@media (prefers-reduced-motion:reduce){.plate img{animation:none}body,.plate{transition:none}}
+
+/* 모자이크: 사진이 타일 조각으로 놓인다 */
+:root[data-t="mosaic"] .plate{background:#dedcd3;clip-path:var(--chamfer)}
+:root[data-t="mosaic"] .plate img{display:none}
+.tess{display:none}
+:root[data-t="mosaic"] .tess{display:grid;gap:3px;padding:3px}
+.tess i{background-repeat:no-repeat;background-color:#fff;border-radius:1.5px;animation:lay .7s cubic-bezier(.2,.8,.2,1) both}
+@keyframes lay{from{opacity:0;transform:scale(.6) rotate(var(--r))}to{opacity:1;transform:none}}
+:root[data-t="mosaic"] .open{border-radius:0;clip-path:polygon(10px 0,100% 0,100% calc(100% - 10px),calc(100% - 10px) 100%,0 100%,0 10px)}
+
+/* 색감: 유약 빛이 화면을 가득 채운다 */
+:root[data-t="color"] body{background-color:var(--deep)}
+:root[data-t="color"] .plate{background:radial-gradient(120% 95% at 50% 42%,#fff 30%,var(--deep) 100%)}
+:root[data-t="color"] .hello h1{font-size:clamp(32px,9.4vw,44px)}
+:root[data-t="color"] .feel, :root[data-t="color"] .send{border-color:rgba(21,23,26,.28)}
+:root[data-t="color"] .row input{border-color:rgba(21,23,26,.28);background:rgba(255,255,255,.75)}
+
+/* 질감: 어두운 전시장에 조명 하나 */
+:root[data-t="texture"] .plate::after{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(78% 72% at 50% 46%,transparent 50%,rgba(17,18,19,.86) 100%)}
+:root[data-t="texture"] .plate::before{content:"";position:absolute;inset:0;z-index:2;pointer-events:none;mix-blend-mode:screen;background:radial-gradient(36% 36% at var(--mx,30%) var(--my,26%),rgba(255,255,255,.24),transparent 70%);animation:sheen 7s ease-in-out infinite alternate}
+@property --mx{syntax:"<percentage>";inherits:true;initial-value:30%}
+@keyframes sheen{from{--mx:22%}to{--mx:78%}}
+:root[data-t="texture"] .hello h1{letter-spacing:.16em;color:var(--accent);font-size:clamp(24px,6.8vw,34px)}
+:root[data-t="texture"] .year{color:var(--accent)}
+:root[data-t="texture"] .chips{justify-content:center}
+
+@media (prefers-reduced-motion:reduce){.plate img,.tess i,:root[data-t="texture"] .plate::before{animation:none}body{transition:none}}
 </style>
 </head>
 <body>
 <main class="card">
-  <p class="year">2027 새해</p>
-  <div class="plate"><img id="pic" src="img/white-narcissus.jpg" width="960" height="690" alt="하늘빛 접시 위의 둥근 합. 흰 수선화 모자이크가 뚜껑에서 접시로 이어진다."></div>
+  <div class="head"><p class="year">2027 새해</p><nav class="feel" aria-label="연하장의 느낌 고르기"></nav></div>
+  <div class="plate" id="plate">
+    <img id="pic" src="img/white-narcissus.jpg" width="960" height="690" alt="">
+    <div class="tess" id="tess" role="img"></div>
+  </div>
   <div class="picks" role="group" aria-label="연하장에 넣을 그릇">
     <button type="button" data-k="0" style="--c:#8fcbe8" aria-label="흰수선화 합과 접시"></button>
     <button type="button" data-k="1" style="--c:#a9cfc8" aria-label="붓꽃 1인 다기세트"></button>
@@ -61,8 +88,9 @@ button,input{font:inherit;color:inherit}
     <p>작은 조각들이 모여 하나의 꽃을 이루듯,<br>하루하루가 모여 좋은 한 해가 되기를 바랍니다.</p>
     <p class="from" id="from"></p>
   </div>
-  <p class="credit" id="credit">그릇 · 이소민 〈흰수선화 합과 접시〉</p>
-  <a class="open" id="open" href="./">도록 〈모여 이루는 그림〉 펼쳐 보기</a>
+  <ul class="chips" id="chips" aria-hidden="true"></ul>
+  <p class="credit" id="credit"></p>
+  <a class="open" href="./" data-keep>도록 〈모여 이루는 그림〉 펼쳐 보기</a>
 
   <section class="send" aria-label="내 이름으로 보내기">
     <label for="name">보내는 사람 이름을 넣어 내 연하장 링크 만들기</label>
@@ -74,25 +102,38 @@ button,input{font:inherit;color:inherit}
   </section>
 </main>
 <script>
+/* [사진, 이름, 옅은 빛, 짙은 빛, 가로, 세로, 설명, 유약 빛 다섯] */
 const WORKS=[
-  ["img/white-narcissus.jpg","흰수선화 합과 접시","#dceef7",960,690,"하늘빛 접시 위의 둥근 합. 흰 수선화 모자이크가 뚜껑에서 접시로 이어진다."],
-  ["img/iris.jpg","붓꽃 1인 다기세트","#dfecea",960,690,"청자빛 다반 위 흑유 다관과 찻잔, 푸른 붓꽃 모자이크."],
-  ["img/saffron-cups.jpg","샤프란 잔과 숙우","#e9e7f1",960,600,"흑유 잔 두 점과 숙우, 보랏빛 샤프란 모자이크."],
-  ["img/saffron-two.jpg","샤프란 2인 다기세트","#e2eff6",1100,650,"하늘빛 다관과 흑유 퇴수기, 굽 높은 찻잔 두 점."]
+  ["img/white-narcissus.jpg","흰수선화 합과 접시","#dceef7","#a6dcea",960,690,"하늘빛 접시 위의 둥근 합. 흰 수선화 모자이크가 뚜껑에서 접시로 이어진다.",["#03667a","#37abc2","#96cad4","#ead24a","#f6f4ea"]],
+  ["img/iris.jpg","붓꽃 1인 다기세트","#dfecea","#c4e0da",960,690,"청자빛 다반 위 흑유 다관과 찻잔, 푸른 붓꽃 모자이크.",["#15171a","#3fa39a","#5a9fd0","#cfe6e2","#f4f4ee"]],
+  ["img/saffron-cups.jpg","샤프란 잔과 숙우","#e9e7f1","#d6d0ec",960,600,"흑유 잔 두 점과 숙우, 보랏빛 샤프란 모자이크.",["#15171a","#8f86c4","#d98aa0","#5fb3a3","#e3c35a"]],
+  ["img/saffron-two.jpg","샤프란 2인 다기세트","#e2eff6","#bfe0f0",1100,650,"하늘빛 다관과 흑유 퇴수기, 굽 높은 찻잔 두 점.",["#171819","#195766","#9a8fcf","#5795a8","#98c9d6"]]
 ];
+const T=(window.FEEL&&FEEL.t)||"mosaic";
 const q=new URLSearchParams(location.search);
 let k=Math.min(WORKS.length-1,Math.max(0,parseInt(q.get("w")||"0",10)||0));
-const pic=document.getElementById("pic"), btns=[...document.querySelectorAll(".picks button")];
+const pic=document.getElementById("pic"), tess=document.getElementById("tess"), btns=[...document.querySelectorAll(".picks button")];
 const nameIn=document.getElementById("name"), fromEl=document.getElementById("from"), msg=document.getElementById("msg");
+function rng(seed){return ()=>(seed=(seed*1664525+1013904223)>>>0)/4294967296}
+function layTiles(w){
+  const cols=8, rows=Math.max(4,Math.round(cols*w[5]/w[4])), rand=rng(k*97+13); let h="";
+  for(let r=0;r<rows;r++)for(let c=0;c<cols;c++)
+    h+=`<i style="background-image:url('${w[0]}');background-size:${cols*100}% ${rows*100}%;background-position:${(c/(cols-1)*100).toFixed(2)}% ${(r/(rows-1)*100).toFixed(2)}%;--r:${((rand()-.5)*24).toFixed(1)}deg;animation-delay:${(rand()*1.1).toFixed(2)}s"></i>`;
+  tess.style.gridTemplateColumns=`repeat(${cols},1fr)`; tess.style.aspectRatio=w[4]+" / "+w[5];
+  tess.setAttribute("aria-label",w[6]); tess.innerHTML=h;
+}
 function show(){
-  const w=WORKS[k];
-  pic.src=w[0]; pic.width=w[3]; pic.height=w[4]; pic.alt=w[5];
-  document.documentElement.style.setProperty("--tint",w[2]);
+  const w=WORKS[k], root=document.documentElement.style;
+  pic.src=w[0]; pic.width=w[4]; pic.height=w[5]; pic.alt=w[6];
+  root.setProperty("--tint",w[2]); root.setProperty("--deep",w[3]);
+  if(T==="mosaic") layTiles(w);
+  document.getElementById("chips").innerHTML=w[7].map(c=>`<li style="--c:${c}"></li>`).join("");
   document.getElementById("credit").textContent="그릇 · 이소민 〈"+w[1]+"〉";
   btns.forEach((b,i)=>b.setAttribute("aria-pressed",i===k));
 }
 function link(){
   const u=new URL(location.href); u.search=""; u.hash="";
+  u.searchParams.set("t",T);
   if(k) u.searchParams.set("w",k);
   const n=nameIn.value.trim(); if(n) u.searchParams.set("from",n);
   return u.toString();

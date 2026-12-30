@@ -3,29 +3,71 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>도록 QR</title>
+<title>모여 이루는 그림 · QR</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&family=Noto+Sans+KR:wght@300;400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="feel.css">
+<script src="feel.js"></script>
 <style>
-body{margin:0;background:#fff;color:#15171a;font-family:"Malgun Gothic","Apple SD Gothic Neo",sans-serif;display:flex;justify-content:center}
-main{width:100%;max-width:560px;padding:32px 20px;display:grid;gap:28px;text-align:center}
-h1{font-size:20px;font-weight:500}
-figure{margin:0;display:grid;gap:8px;justify-items:center}
-figure div{width:260px;height:260px}
-figure svg{width:100%;height:100%;display:block}
-figcaption{font-size:14px}
-figcaption small{display:block;color:#596165;font-size:12px;overflow-wrap:anywhere}
+/* 배치: 위에 지금 느낌의 QR 두 장(도록 · 연하장), 아래에 아홉 가지 링크 표. QR 은 어느 느낌에서나 흰 바탕 검은 점(읽히는 것이 먼저). */
+*{box-sizing:border-box;margin:0;padding:0}
+body{min-height:100vh;background-color:var(--bg);color:var(--fg);font-family:var(--body);font-weight:300;line-height:1.7;word-break:keep-all;display:flex;justify-content:center}
+:root[data-t="color"] body{background:linear-gradient(180deg,#a6dcea 0%,#dff1f6 60%,var(--bg) 100%) no-repeat var(--bg)}
+main{width:100%;max-width:760px;padding:24px 20px 56px;display:grid;gap:30px;align-content:start}
+.head{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+h1{font-family:var(--display);font-weight:400;font-size:22px;letter-spacing:.06em}
+h1 small{display:block;font-family:var(--body);font-size:12.5px;letter-spacing:0;color:var(--muted)}
+.codes{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:22px}
+figure{display:grid;gap:12px;justify-items:center;text-align:center}
+.qr{width:100%;max-width:280px;aspect-ratio:1;background:#fff;color:#15171a;padding:8px;border-radius:var(--radius)}
+:root[data-t="mosaic"] .qr{clip-path:var(--chamfer)}
+:root[data-t="color"] .qr{box-shadow:0 18px 40px rgba(23,101,127,.22)}
+:root[data-t="texture"] .qr{box-shadow:0 0 0 1px var(--accent),0 0 80px rgba(236,231,221,.12)}
+.qr svg{width:100%;height:100%;display:block}
+figcaption{font-family:var(--display);font-size:17px}
+figcaption a{display:block;font-family:var(--body);font-size:12px;color:var(--muted);overflow-wrap:anywhere}
+.chips{max-width:280px;width:100%}
+h2{font-family:var(--display);font-weight:400;font-size:15px;letter-spacing:.08em;color:var(--accent);margin-bottom:10px}
+table{width:100%;border-collapse:collapse;font-size:14.5px}
+th,td{padding:11px 6px;border-top:1px solid var(--line);text-align:center}
+th{font-weight:500;font-size:12.5px;color:var(--muted)}
+th[scope="row"]{text-align:left;font-family:var(--display);font-size:16px;color:var(--fg);font-weight:400}
+td a{color:var(--accent)}
+tr.now th[scope="row"]::after{content:" · 지금";font-family:var(--body);font-size:11.5px;color:var(--muted)}
+@media print{.feel,.all{display:none}}
 </style>
 </head>
 <body>
 <main>
-  <h1>모여 이루는 그림 · QR</h1>
-  <figure><div id="q1"></div><figcaption>디지털 도록<small>https://340patrolman.github.io/moyeo-geurim/</small></figcaption></figure>
-  <figure><div id="q2"></div><figcaption>2027 연하장<small>https://340patrolman.github.io/moyeo-geurim/card.html</small></figcaption></figure>
+  <div class="head"><h1>모여 이루는 그림<small id="sub"></small></h1><nav class="feel" aria-label="느낌 고르기"></nav></div>
+  <div class="codes">
+    <figure><div class="qr" id="q1"></div><ul class="chips" aria-hidden="true"><li style="--c:#15171a"></li><li style="--c:#3fa39a"></li><li style="--c:#5a9fd0"></li><li style="--c:#cfe6e2"></li><li style="--c:#ead24a"></li></ul><figcaption>디지털 도록<a id="u1"></a></figcaption></figure>
+    <figure><div class="qr" id="q2"></div><ul class="chips" aria-hidden="true"><li style="--c:#03667a"></li><li style="--c:#37abc2"></li><li style="--c:#9a8fcf"></li><li style="--c:#d98aa0"></li><li style="--c:#f6f4ea"></li></ul><figcaption>2027 연하장<a id="u2"></a></figcaption></figure>
+  </div>
+  <section class="all">
+    <h2>아홉 가지 링크</h2>
+    <table>
+      <thead><tr><th scope="col">느낌</th><th scope="col">도록</th><th scope="col">연하장</th><th scope="col">QR</th></tr></thead>
+      <tbody id="rows"></tbody>
+    </table>
+  </section>
 </main>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
 <script>
-function draw(id,url){ const q=qrcode(0,"M"); q.addData(url); q.make(); document.getElementById(id).innerHTML=q.createSvgTag({cellSize:8,margin:16,scalable:true}); }
-draw("q1","https://340patrolman.github.io/moyeo-geurim/");
-draw("q2","https://340patrolman.github.io/moyeo-geurim/card.html");
+const BASE="https://340patrolman.github.io/moyeo-geurim/", T=FEEL.t;
+function draw(id,url){
+  const box=document.getElementById(id);
+  if(typeof qrcode!=="function"){ box.textContent="QR 을 그리지 못했습니다. 아래 주소를 쓰세요."; return; }
+  const q=qrcode(0,"M"); q.addData(url); q.make(); box.innerHTML=q.createSvgTag({cellSize:8,margin:12,scalable:true});
+  box.firstElementChild.setAttribute("role","img"); box.firstElementChild.setAttribute("aria-label",url+" 의 QR");
+}
+const book=BASE+"?t="+T, card=BASE+"card.html?t="+T;
+draw("q1",book); draw("q2",card);
+[["u1",book],["u2",card]].forEach(([id,u])=>{const a=document.getElementById(id);a.href=u;a.textContent=u;});
+document.getElementById("sub").textContent=FEEL.names[T]+" 느낌 · QR 과 링크";
+document.getElementById("rows").innerHTML=Object.keys(FEEL.names).map(k=>
+  `<tr${k===T?' class="now"':""}><th scope="row">${FEEL.names[k]}</th><td><a href="./?t=${k}">도록</a></td><td><a href="card.html?t=${k}">연하장</a></td><td><a href="qr.html?t=${k}">QR</a></td></tr>`).join("");
 </script>
 </body>
 </html>

@@ -1,0 +1,43 @@
+/* 세 가지 느낌(모자이크 · 색감 · 질감)의 공통 색·글꼴 값. 주소 끝 ?t=mosaic | color | texture 로 고른다. */
+:root{
+  color-scheme: light;
+  --bg:#f3f2ed; --fg:#15171a; --muted:#596165; --line:rgba(21,23,26,.14);
+  --accent:#2c7a77; --band:#15171a; --band-fg:#e9eceb; --band-accent:#8fcbe8;
+  --panel:#ffffff; --radius:0px; --tab-bg:rgba(21,23,26,.9); --tab-fg:rgba(255,255,255,.72); --tab-on:#fff; --tab-on-fg:#15171a;
+  --display:"Gowun Batang","Noto Serif KR","Nanum Myeongjo",Batang,serif;
+  --body:"Noto Sans KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif;
+  --chamfer:polygon(16px 0,100% 0,100% calc(100% - 16px),calc(100% - 16px) 100%,0 100%,0 16px);
+}
+:root[data-t="color"]{
+  --bg:#fbfcfc; --muted:#465055; --accent:#17657f; --band:#0e4650; --band-fg:#eef6f6; --band-accent:#f2e39a;
+  --radius:16px; --tab-bg:rgba(255,255,255,.92); --tab-fg:#465055; --tab-on:#15171a; --tab-on-fg:#fff;
+}
+:root[data-t="texture"]{
+  color-scheme: dark;
+  --bg:#111213; --fg:#ece7dd; --muted:#a39e93; --line:rgba(236,231,221,.16);
+  --accent:#c8b68e; --band:#0a0b0b; --band-fg:#ece7dd; --band-accent:#c8b68e;
+  --panel:#1c1d1e; --radius:2px; --tab-bg:rgba(28,29,30,.92); --tab-fg:rgba(236,231,221,.7); --tab-on:#ece7dd; --tab-on-fg:#111213;
+}
+/* 모자이크: 바탕에 옅은 줄눈 */
+:root[data-t="mosaic"] body{background-image:linear-gradient(rgba(21,23,26,.04) 1px,transparent 1px),linear-gradient(90deg,rgba(21,23,26,.04) 1px,transparent 1px);background-size:44px 44px}
+/* 질감: 화면 전체에 고운 낟알 */
+:root[data-t="texture"] body::before{content:"";position:fixed;inset:0;z-index:40;pointer-events:none;opacity:.11;mix-blend-mode:overlay;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)'/%3E%3C/svg%3E")}
+
+/* 느낌 고르기 */
+.feel{display:inline-flex;gap:2px;padding:3px;border:1px solid var(--line);border-radius:999px;font-family:var(--body);font-size:12.5px;line-height:1.4}
+.feel a{color:var(--muted);text-decoration:none;padding:5px 12px;border-radius:999px;white-space:nowrap}
+.feel a[aria-current="true"]{background:var(--fg);color:var(--bg)}
+
+/* 색 조각 */
+.chips{display:flex;gap:6px;list-style:none}
+.chips li{flex:1;height:34px;background:var(--c)}
+:root[data-t="mosaic"] .chips li:nth-child(5n+1){clip-path:polygon(0 8%,92% 0,100% 88%,10% 100%)}
+:root[data-t="mosaic"] .chips li:nth-child(5n+2){clip-path:polygon(6% 0,100% 10%,90% 100%,0 86%)}
+:root[data-t="mosaic"] .chips li:nth-child(5n+3){clip-path:polygon(0 0,100% 6%,94% 100%,8% 92%)}
+:root[data-t="mosaic"] .chips li:nth-child(5n+4){clip-path:polygon(10% 4%,96% 0,100% 100%,0 90%)}
+:root[data-t="mosaic"] .chips li:nth-child(5n+5){clip-path:polygon(0 12%,88% 0,100% 92%,4% 100%)}
+:root[data-t="color"] .chips{gap:0;border-radius:999px;overflow:hidden;box-shadow:0 0 0 1px rgba(21,23,26,.08)}
+:root[data-t="color"] .chips li{height:22px}
+:root[data-t="texture"] .chips{gap:10px}
+:root[data-t="texture"] .chips li{flex:0 0 12px;height:12px;border-radius:50%;box-shadow:0 0 0 1px rgba(236,231,221,.25)}
