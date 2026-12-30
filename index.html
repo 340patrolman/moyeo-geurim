@@ -173,7 +173,9 @@ button{font:inherit;color:inherit;cursor:pointer}
 
 /* ── 빛을 따라, 찻자리를 거닐다(비행 장면을 끼워 넣은 칸) ── */
 .fly-sec{padding:0 0 56px}
-.fly-box{aspect-ratio:4/5;background:#08090a;border-radius:var(--radius);overflow:hidden}
+.fly-box{position:relative;aspect-ratio:4/5;background:#08090a;border-radius:var(--radius);overflow:hidden}
+.fly-full{position:absolute;top:26px;right:12px;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;color:#ece7dd;background:rgba(8,9,10,.45);border:1px solid rgba(236,231,221,.28);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+.fly-full:hover{border-color:#ece7dd}
 .fly-box iframe{width:100%;height:100%;border:0;display:block}
 .fly-sec .cap a{color:var(--accent)}
 @media (min-width:820px){.fly-box{aspect-ratio:16/9}}
@@ -256,8 +258,8 @@ button{font:inherit;color:inherit;cursor:pointer}
 <section class="fly-sec" id="fly">
   <div class="wrap">
     <h2>빛을 따라, 찻자리를 거닐다</h2>
-    <div class="fly-box"><iframe src="flight.html?embed=1" title="빛을 따라 찻자리를 거니는 장면" loading="lazy" allowfullscreen></iframe></div>
-    <p class="cap">작품 네 점 · 조명이 왼쪽에서 오른쪽으로 지나갑니다 · <a href="flight.html" data-keep>화면 가득 보기</a></p>
+    <div class="fly-box"><iframe src="flight.html?embed=1" title="빛을 따라 찻자리를 거니는 장면" loading="lazy" allowfullscreen></iframe><a class="fly-full" href="flight.html" data-keep aria-label="화면 가득 보기" title="화면 가득 보기"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></a></div>
+    <p class="cap">작품 네 점 · 조명이 왼쪽에서 오른쪽으로 지나갑니다</p>
   </div>
 </section>
 
