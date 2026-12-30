@@ -36,7 +36,7 @@
         if(!inside[i]) continue;
         var pr=d[i*4], pg=d[i*4+1], pb=d[i*4+2], mx=Math.max(pr,pg,pb), mn=Math.min(pr,pg,pb);
         var sat = mx ? (mx-mn)/mx : 0, lum=(.299*pr+.587*pg+.114*pb)/255, piece=false, line=false;
-        if(type==="dark"){ piece = (sat>.2 && mx>70) || lum>.5; bk[i] = (lum>.78 && sat<.14) ? 1 : 0; }
+        if(type==="dark"){ piece = (sat>.16 && mx>58) || lum>.5; bk[i] = (sat<.14 && lum>.5) ? 1 : 0;   /* bk = 흰 배경·그림자·비친 빛처럼 색 없는 밝은 화소 */ }
         else if(type==="light"){ line = lum<.38; piece = line || (sat>.17 && lum<.93); }
         else {
           var sum=pr+pg+pb+1, dc=Math.abs(pr/sum-br/bsum)+Math.abs(pg/sum-bg/bsum)+Math.abs(pb/sum-bb/bsum);
@@ -83,7 +83,7 @@
       var mask = new Uint8Array(n), any=false;
       for(i=0;i<n;i++) if(cls[i]){ mask[i]=1; any=true; }
       if(!any) return;
-      for(var pass=0;pass<2;pass++){ var m2 = mask.slice();
+      for(var pass=0;pass<3;pass++){ var m2 = mask.slice();
         for(y=1;y<h-1;y++) for(x=1;x<w-1;x++){ i=y*w+x; if(!mask[i] && (mask[i-1]||mask[i+1]||mask[i-w]||mask[i+w])) m2[i]=1; }
         mask = m2; }
       /* 작게 줄여 둘레 빛을 안으로 번지게 한 뒤(유약의 명암이 이어진다) 다시 키워 메운다 */
