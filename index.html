@@ -100,6 +100,26 @@ button{font:inherit;color:inherit;cursor:pointer}
 .tabs a{color:var(--tab-fg);text-decoration:none;font-size:13px;padding:8px 16px;border-radius:999px;white-space:nowrap}
 .tabs a.on{background:var(--tab-on);color:var(--tab-on-fg);font-weight:500}
 
+/* ── 보는 느낌 설정(아래에서 올라오는 판) ── */
+.tabs button{background:none;border:0;color:var(--tab-fg);font-size:13px;padding:8px 14px;border-radius:999px;white-space:nowrap}
+.tabs a{padding-left:14px;padding-right:14px}
+.setup{position:fixed;inset:0;z-index:60;background:rgba(8,9,10,.5);display:flex;align-items:flex-end;justify-content:center}
+.setup[hidden]{display:none}
+.setup-box{background:var(--bg);color:var(--fg);width:100%;max-width:520px;border-radius:18px 18px 0 0;padding:18px 20px 26px;display:grid;gap:18px;max-height:88vh;overflow:auto;box-shadow:0 -12px 40px rgba(0,0,0,.3)}
+.setup-box header{display:flex;justify-content:space-between;align-items:center}
+.setup-box h2{font-family:var(--display);font-weight:400;font-size:19px}
+.setup-box .close{border:1px solid var(--line);background:var(--panel);border-radius:999px;padding:7px 14px;font-size:13px}
+.setup-box label{display:grid;gap:6px;font-size:14.5px}
+.setup-box label span{display:flex;justify-content:space-between;gap:12px}
+.setup-box output{color:var(--accent);font-variant-numeric:tabular-nums}
+.setup-box input[type=range]{width:100%;accent-color:var(--accent);height:28px}
+.setup-box em{display:flex;justify-content:space-between;font-style:normal;font-size:12px;color:var(--muted)}
+.setup-box em i{font-style:normal}
+.setup-acts{display:flex;gap:8px;flex-wrap:wrap}
+.setup-acts button{flex:1 1 150px;border:1px solid var(--fg);background:none;border-radius:999px;padding:11px 14px;font-size:14px}
+.setup-acts button:first-child{background:var(--fg);color:var(--bg)}
+.setup-note{font-size:12px;color:var(--muted)}
+
 /* ── 확대 보기 ── */
 .viewer{position:fixed;inset:0;z-index:50;background:var(--porcelain);display:none;flex-direction:column}
 .viewer.open{display:flex;animation:vin .9s ease both}
@@ -284,7 +304,21 @@ button{font:inherit;color:inherit;cursor:pointer}
   <a href="#note">노트</a>
   <a href="#works">작품</a>
   <a href="#artist">작가</a>
+  <button type="button" id="setOpen">설정</button>
 </nav>
+
+<div class="setup" id="setup" role="dialog" aria-modal="true" aria-label="보는 느낌 설정" hidden>
+  <div class="setup-box">
+    <header><h2>보는 느낌 설정</h2><button class="close" id="setClose" type="button">닫기</button></header>
+    <label><span>화면이 바뀌는 빠르기 <output id="o-speed"></output></span><input type="range" id="s-speed" min="0.5" max="2" step="0.05"><em><i>느리게</i><i>빠르게</i></em></label>
+    <label><span>다가가는 정도 <output id="o-zoom"></output></span><input type="range" id="s-zoom" min="0" max="1.6" step="0.05"><em><i>멀리서</i><i>바짝</i></em></label>
+    <label><span>찻자리를 거닐 때 기울기 <output id="o-tilt"></output></span><input type="range" id="s-tilt" min="0" max="2" step="0.05"><em><i>반듯하게</i><i>기울여서</i></em></label>
+    <label><span>자개 반짝임 <output id="o-pearl"></output></span><input type="range" id="s-pearl" min="0" max="2.5" step="0.05"><em><i>은은하게</i><i>화려하게</i></em></label>
+    <label><span>자개가 붙는 빠르기 <output id="o-lay"></output></span><input type="range" id="s-lay" min="0.5" max="2" step="0.05"><em><i>천천히</i><i>빠르게</i></em></label>
+    <div class="setup-acts"><button type="button" id="setTry">이 설정으로 여섯 점 보기</button><button type="button" id="setReset">처음 값으로</button></div>
+    <p class="setup-note">이 기기에만 저장됩니다. 100% 가 처음 값입니다.</p>
+  </div>
+</div>
 
 <div class="viewer" id="viewer" role="dialog" aria-modal="true" aria-label="작품 확대 보기">
   <header>
@@ -325,6 +359,7 @@ const WORKS = [
 ];
 
 const FEEL_T = (window.FEEL && FEEL.t) || "mosaic";
+const S = (window.FEEL && FEEL.set) || {speed:1, zoom:1, tilt:1, pearl:1, lay:1};   // 보는 느낌 설정(feel.js)
 function macroPos(f){ const Z=2.4; return Math.max(0, Math.min(100, (f*Z-50)/(Z-1))).toFixed(1); }
 const list = document.getElementById("workList");
 document.getElementById("bento").innerHTML = WORKS.map((w,i)=>`<a href="#w${i+1}" style="--tint:${w.tint}"><img src="${w.shots[0][0]}" alt="" loading="lazy"><span>${String(i+1).padStart(2,"0")} ${w.title}</span></a>`).join("");
@@ -359,7 +394,7 @@ const MODE_KEY = "dorok-mode2-"+FEEL_T;
 try{ const m = localStorage.getItem(MODE_KEY); if(["bloom","glaze","light","shards"].includes(m)) mode = m; }catch(e){}
 function gather(img){ ({bloom, glaze, light, shards})[mode](img); }
 /* 꽃 붙이기: 그릇은 그대로, 꽃·잎 조각만 붙는다(bloom.js). 조각 자리를 적어 두지 않은 사진은 빛 들이기로 대신한다. */
-function bloom(img){ if(calm) return; if(!(window.BLOOM && BLOOM.run(img,{pearl:FEEL_T==="texture"?1.4:1}))) light(img); }
+function bloom(img){ if(calm) return; if(!(window.BLOOM && BLOOM.run(img,{pearl:(FEEL_T==="texture"?1.4:1)*S.pearl, duration:5200/S.lay}))) light(img); }
 
 /* 무대 준비: 사진 위에 같은 크기 캔버스를 얹는다 */
 function setup(img){
@@ -397,7 +432,7 @@ function glaze(img){
       T.push({t, delay:Math.hypot(cx-ox,cy-oy)/far*.62+rand()*.14});
     }
   }
-  const D=5200, t0=performance.now();
+  const D=5200/S.speed, t0=performance.now();
   (function frame(now){
     const p=(now-t0)/D;
     if(p>=1){ s.done(); return; }
@@ -416,7 +451,7 @@ function glaze(img){
 function light(img){
   const s = setup(img); if(!s) return;
   const {ctx,W,H} = s, cx=W*.5, cy=H*.55, far=Math.hypot(W,H)*.75;
-  const D=5000, t0=performance.now();
+  const D=5000/S.speed, t0=performance.now();
   (function frame(now){
     const p=(now-t0)/D;
     if(p>=1){ s.done(); return; }
@@ -456,7 +491,7 @@ function shards(img){
     }
   }
   box.appendChild(cv); img.style.visibility="hidden";
-  const D=4400, t0=performance.now();
+  const D=4400/S.speed, t0=performance.now();
   (function frame(now){
     const p=(now-t0)/D;
     ctx.clearRect(0,0,W,H);
@@ -511,7 +546,7 @@ function cycleCover(){
   (function next(){
     if(i>=seq.length || calm){ mode=cycleKeep; cycleKeep=null; showMode(); return; }
     mode=seq[i++]; showMode(); gather(coverImg);
-    cycleTimer=setTimeout(next, wait[mode]);
+    cycleTimer=setTimeout(next, wait[mode]/(mode==="bloom" ? S.lay : S.speed));
   })();
 }
 /* 저절로 훑어 보여 주는 것은 처음 열었을 때의 자동 보기 한 번뿐이다. 표지는 고른 연출 하나만 보여 주고, 이어 보기는 단추로 한다. */
@@ -542,9 +577,9 @@ function tourStep(i){
     tourAt=i; shown.delete(WORKS[i].shots[0][0]);
     vStage.querySelectorAll("canvas").forEach(c=>c.remove()); vImg.style.visibility=""; vImg._busy=false;
     openViewer(i,0,TOUR_FX[i%4]); vStage.style.opacity="1";
-    tourTimer=setTimeout(()=>tourStep(i+1), calm ? 4200 : 11500);
+    tourTimer=setTimeout(()=>tourStep(i+1), calm ? 4200 : (TOUR_FX[i%4]==="bloom" ? 6200/S.lay : 5600/S.speed) + 5300/S.speed);
   };
-  if(viewer.classList.contains("open") && tourAt>=0){ vStage.style.opacity="0"; tourTimer=setTimeout(swap, 750); } else swap();
+  if(viewer.classList.contains("open") && tourAt>=0){ vStage.style.opacity="0"; tourTimer=setTimeout(swap, 750/S.speed); } else swap();
 }
 /* 크게 볼 때: 꽃이 있는 자리로 바짝 다가간 채 자개 조각이 붙어 작품이 완성되고, 다 붙으면 물러나 전체를 보여 준다. 사진마다 한 번만.
    폰(세로 화면)에서는 사진이 작게 보이므로 더 바짝 다가간다. 꽃 자리를 적어 두지 않은 사진은 사진 조각이 모이는 것으로 대신한다. */
@@ -562,14 +597,14 @@ function playOnce(w,si,fx){
   if(calm || shown.has(src)) return;
   const go=()=>{ if(!viewer.classList.contains("open") || vImg.getAttribute("src")!==src) return;
     shown.add(src); vImg._busy=false;
-    const D=6200, f=(si===0 && w.focus) ? w.focus[0] : [50,55], Z=innerHeight>innerWidth ? 2.2 : 1.35;
+    const D=(!fx || fx==="bloom") ? 6200/S.lay : 5600/S.speed, f=(si===0 && w.focus) ? w.focus[0] : [50,55], Z=1+((innerHeight>innerWidth ? 2.2 : 1.35)-1)*S.zoom;
     vFit.style.transformOrigin=f[0]+"% "+f[1]+"%"; vFit.style.transform="scale("+Z+")";   // 다가간 크기에서 재야 조각이 또렷하다
     if(fx==="glaze") glaze(vImg); else if(fx==="light") light(vImg); else if(fx==="shards") shards(vImg);
-    else if(!(window.BLOOM && BLOOM.run(vImg,{pearl:1.5,duration:D}))) shards(vImg);
+    else if(!(window.BLOOM && BLOOM.run(vImg,{pearl:1.5*S.pearl,duration:D}))) shards(vImg);
     /* 시점은 천천히: 전체에서 꽃 쪽으로 스르르 다가갔다가, 다 붙으면 더 천천히 물러난다 */
     vFit.style.transform="none"; void vFit.offsetWidth;
-    vFit.style.transition="transform 2.4s cubic-bezier(.4,0,.2,1)"; vFit.style.transform="scale("+Z+")";
-    vTimer=setTimeout(()=>{ vFit.style.transition="transform 4.6s cubic-bezier(.4,0,.2,1)"; vFit.style.transform="none"; }, D*.66); };
+    vFit.style.transition="transform "+(2.4/S.speed).toFixed(2)+"s cubic-bezier(.4,0,.2,1)"; vFit.style.transform="scale("+Z+")";
+    vTimer=setTimeout(()=>{ vFit.style.transition="transform "+(4.6/S.speed).toFixed(2)+"s cubic-bezier(.4,0,.2,1)"; vFit.style.transform="none"; }, D*.66); };
   if(vImg.complete && vImg.naturalWidth) requestAnimationFrame(go); else vImg.addEventListener("load",()=>requestAnimationFrame(go),{once:true});
 }
 addEventListener("resize",fitViewer);
@@ -610,6 +645,17 @@ vStage.addEventListener("pointerup",e=>{if(e.pointerType!=="mouse")lens.style.di
   if(hv){ const [a,b]=hv.split(",").map(n=>parseInt(n,10)||0); if(WORKS[a] && WORKS[a].shots[b]) openViewer(a,b); } }
 
 document.getElementById("tourBtn").addEventListener("click",()=>tourStep(0));
+/* ── 보는 느낌 설정 ── */
+{ const box=document.getElementById("setup"), keys=["speed","zoom","tilt","pearl","lay"], el=id=>document.getElementById(id);
+  const paint=()=>keys.forEach(k=>{ el("s-"+k).value=S[k]; el("o-"+k).textContent=Math.round(S[k]*100)+"%"; });
+  const shut=()=>{ box.hidden=true; el("setOpen").focus(); };
+  keys.forEach(k=>el("s-"+k).addEventListener("input",e=>{ S[k]=+e.target.value; if(window.FEEL) FEEL.save(); paint(); }));
+  el("setOpen").addEventListener("click",()=>{ paint(); box.hidden=false; el("setClose").focus(); });
+  el("setClose").addEventListener("click",shut);
+  box.addEventListener("click",e=>{ if(e.target===box) shut(); });
+  addEventListener("keydown",e=>{ if(e.key==="Escape" && !box.hidden) shut(); });
+  el("setReset").addEventListener("click",()=>{ if(window.FEEL) Object.assign(S,FEEL.def), FEEL.save(); paint(); });
+  el("setTry").addEventListener("click",()=>{ box.hidden=true; tourStep(0); }); }
 /* 이 기기에서 처음 열었을 때만 저절로 시작한다(주소로 특정 사진을 열었을 때는 하지 않는다) */
 { let seen=false; try{ seen=!!localStorage.getItem("dorok-tour"); }catch(e){}
   if(!seen && !calm && !new URLSearchParams(location.search).has("view")){

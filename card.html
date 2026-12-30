@@ -132,7 +132,7 @@ let k=Math.min(WORKS.length-1,Math.max(0,parseInt(q.get("w")||"0",10)||0));
 const pic=document.getElementById("pic"), tess=document.getElementById("tess"), btns=[...document.querySelectorAll(".picks button")];
 const fly=document.getElementById("fly"), vbtns=[...document.querySelectorAll(".views button")], FLY_K=[3,1,0,2];
 let view=["bloom","tile","fly"].includes(q.get("v"))?q.get("v"):"bloom";
-function petals(){ if(view==="bloom" && window.BLOOM && !matchMedia("(prefers-reduced-motion: reduce)").matches) BLOOM.run(pic,{pearl:T==="texture"?1.4:1}); }
+function petals(){ if(view==="bloom" && window.BLOOM && !matchMedia("(prefers-reduced-motion: reduce)").matches) BLOOM.run(pic,{pearl:(T==="texture"?1.4:1)*FEEL.set.pearl, duration:5200/FEEL.set.lay}); }
 pic.addEventListener("load",petals);
 const nameIn=document.getElementById("name"), fromEl=document.getElementById("from"), msg=document.getElementById("msg");
 function rng(seed){return ()=>(seed=(seed*1664525+1013904223)>>>0)/4294967296}
