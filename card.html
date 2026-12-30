@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>2027 새해 연하장</title>
+<meta property="og:title" content="2027 새해 인사">
+<meta property="og:description" content="작은 조각들이 모여 하나의 꽃을 이루듯, 좋은 한 해가 되기를 바랍니다.">
+<meta property="og:image" content="https://340patrolman.github.io/moyeo-geurim/img/white-narcissus.jpg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&family=Noto+Sans+KR:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  /* 배치: 유약 빛 바탕 한 장. 위에 그릇, 아래에 인사. 그릇을 바꾸면 바탕 빛도 따라 바뀐다. */
+  color-scheme: light;
+  --tint:#dceef7; --ink:#15171a; --celadon:#2c7a77; --muted:#596165; --line:rgba(21,23,26,.16);
+  --display:"Gowun Batang","Noto Serif KR","Nanum Myeongjo",Batang,serif;
+  --body:"Noto Sans KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{min-height:100vh;background:var(--tint);color:var(--ink);font-family:var(--body);font-weight:300;line-height:1.75;word-break:keep-all;transition:background .8s ease;display:flex;justify-content:center;padding:20px 16px 40px}
+button,input{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--celadon);outline-offset:3px}
+.card{width:100%;max-width:520px;display:grid;gap:22px;align-content:start}
+.year{font-family:var(--display);font-size:14px;letter-spacing:.3em;color:var(--muted);text-align:center;padding-top:8px}
+.plate{border-radius:6px;overflow:hidden;background:radial-gradient(120% 90% at 50% 42%,#fff 0%,var(--tint) 100%);transition:background .8s ease}
+.plate img{display:block;width:100%;height:auto;mix-blend-mode:multiply;animation:rise 1.6s cubic-bezier(.2,.8,.2,1) both}
+@keyframes rise{from{opacity:.0;transform:translateY(10px) scale(.985)}to{opacity:1;transform:none}}
+.picks{display:flex;justify-content:center;gap:10px}
+.picks button{width:34px;height:34px;border-radius:50%;border:2px solid transparent;padding:0;cursor:pointer;background:var(--c)}
+.picks button[aria-pressed="true"]{border-color:var(--ink)}
+.hello{text-align:center}
+.hello h1{font-family:var(--display);font-weight:400;font-size:clamp(28px,8vw,38px);letter-spacing:.06em;line-height:1.35;text-wrap:balance}
+.hello p{margin-top:14px;font-family:var(--display);font-size:16px;line-height:1.9;text-wrap:balance}
+.from{margin-top:18px;font-size:15px}
+.from:empty{display:none}
+.credit{text-align:center;font-size:12.5px;color:var(--muted)}
+.open{display:block;text-align:center;text-decoration:none;background:var(--ink);color:#fff;border-radius:999px;padding:13px 20px;font-size:15px;font-weight:400}
+.send{border-top:1px solid var(--line);padding-top:18px;display:grid;gap:10px}
+.send label{font-size:13px;color:var(--muted)}
+.row{display:flex;gap:8px;flex-wrap:wrap}
+.row input{flex:1;min-width:0;border:1px solid var(--line);border-radius:8px;background:rgba(255,255,255,.7);padding:10px 12px;font-size:16px}
+.row button{border:1px solid var(--ink);background:none;border-radius:8px;padding:10px 14px;cursor:pointer;font-size:14px;white-space:nowrap}
+.msg{font-size:12.5px;color:var(--muted);min-height:1.4em;overflow-wrap:anywhere}
+@media (prefers-reduced-motion:reduce){.plate img{animation:none}body,.plate{transition:none}}
+</style>
+</head>
+<body>
+<main class="card">
+  <p class="year">2027 새해</p>
+  <div class="plate"><img id="pic" src="img/white-narcissus.jpg" width="960" height="690" alt="하늘빛 접시 위의 둥근 합. 흰 수선화 모자이크가 뚜껑에서 접시로 이어진다."></div>
+  <div class="picks" role="group" aria-label="연하장에 넣을 그릇">
+    <button type="button" data-k="0" style="--c:#8fcbe8" aria-label="흰수선화 합과 접시"></button>
+    <button type="button" data-k="1" style="--c:#a9cfc8" aria-label="붓꽃 1인 다기세트"></button>
+    <button type="button" data-k="2" style="--c:#9d8fc4" aria-label="샤프란 잔과 숙우"></button>
+    <button type="button" data-k="3" style="--c:#6aaedb" aria-label="샤프란 2인 다기세트"></button>
+  </div>
+  <div class="hello">
+    <h1>새해 복 많이 받으세요</h1>
+    <p>작은 조각들이 모여 하나의 꽃을 이루듯,<br>하루하루가 모여 좋은 한 해가 되기를 바랍니다.</p>
+    <p class="from" id="from"></p>
+  </div>
+  <p class="credit" id="credit">그릇 · 이소민 〈흰수선화 합과 접시〉</p>
+  <a class="open" id="open" href="./">도록 〈모여 이루는 그림〉 펼쳐 보기</a>
+
+  <section class="send" aria-label="내 이름으로 보내기">
+    <label for="name">보내는 사람 이름을 넣어 내 연하장 링크 만들기</label>
+    <div class="row">
+      <input id="name" type="text" maxlength="20" placeholder="예: 홍길동" autocomplete="off">
+      <button type="button" id="copy">링크 복사</button>
+    </div>
+    <p class="msg" id="msg" aria-live="polite"></p>
+  </section>
+</main>
+<script>
+const WORKS=[
+  ["img/white-narcissus.jpg","흰수선화 합과 접시","#dceef7",960,690,"하늘빛 접시 위의 둥근 합. 흰 수선화 모자이크가 뚜껑에서 접시로 이어진다."],
+  ["img/iris.jpg","붓꽃 1인 다기세트","#dfecea",960,690,"청자빛 다반 위 흑유 다관과 찻잔, 푸른 붓꽃 모자이크."],
+  ["img/saffron-cups.jpg","샤프란 잔과 숙우","#e9e7f1",960,600,"흑유 잔 두 점과 숙우, 보랏빛 샤프란 모자이크."],
+  ["img/saffron-two.jpg","샤프란 2인 다기세트","#e2eff6",1100,650,"하늘빛 다관과 흑유 퇴수기, 굽 높은 찻잔 두 점."]
+];
+const q=new URLSearchParams(location.search);
+let k=Math.min(WORKS.length-1,Math.max(0,parseInt(q.get("w")||"0",10)||0));
+const pic=document.getElementById("pic"), btns=[...document.querySelectorAll(".picks button")];
+const nameIn=document.getElementById("name"), fromEl=document.getElementById("from"), msg=document.getElementById("msg");
+function show(){
+  const w=WORKS[k];
+  pic.src=w[0]; pic.width=w[3]; pic.height=w[4]; pic.alt=w[5];
+  document.documentElement.style.setProperty("--tint",w[2]);
+  document.getElementById("credit").textContent="그릇 · 이소민 〈"+w[1]+"〉";
+  btns.forEach((b,i)=>b.setAttribute("aria-pressed",i===k));
+}
+function link(){
+  const u=new URL(location.href); u.search=""; u.hash="";
+  if(k) u.searchParams.set("w",k);
+  const n=nameIn.value.trim(); if(n) u.searchParams.set("from",n);
+  return u.toString();
+}
+function setFrom(n){ fromEl.textContent = n ? n+" 드림" : ""; }   // textContent 만 쓴다(주소로 들어온 글자를 그대로 태그로 넣지 않음)
+btns.forEach(b=>b.addEventListener("click",()=>{k=+b.dataset.k;show();msg.textContent="";}));
+nameIn.addEventListener("input",()=>{setFrom(nameIn.value.trim());msg.textContent="";});
+document.getElementById("copy").addEventListener("click",async()=>{
+  const u=link();
+  try{ await navigator.clipboard.writeText(u); msg.textContent="복사했습니다. 카카오톡이나 문자에 붙여 넣으세요."; }
+  catch(e){ msg.textContent="복사가 막혀 있습니다. 이 주소를 길게 눌러 복사하세요: "+u; }
+});
+const given=(q.get("from")||"").slice(0,20);
+if(given){ nameIn.value=given; setFrom(given); }
+show();
+</script>
+</body>
+</html>

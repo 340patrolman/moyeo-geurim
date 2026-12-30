@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>도록 QR</title>
+<style>
+body{margin:0;background:#fff;color:#15171a;font-family:"Malgun Gothic","Apple SD Gothic Neo",sans-serif;display:flex;justify-content:center}
+main{width:100%;max-width:560px;padding:32px 20px;display:grid;gap:28px;text-align:center}
+h1{font-size:20px;font-weight:500}
+figure{margin:0;display:grid;gap:8px;justify-items:center}
+figure div{width:260px;height:260px}
+figure svg{width:100%;height:100%;display:block}
+figcaption{font-size:14px}
+figcaption small{display:block;color:#596165;font-size:12px;overflow-wrap:anywhere}
+</style>
+</head>
+<body>
+<main>
+  <h1>모여 이루는 그림 · QR</h1>
+  <figure><div id="q1"></div><figcaption>디지털 도록<small>https://340patrolman.github.io/moyeo-geurim/</small></figcaption></figure>
+  <figure><div id="q2"></div><figcaption>2027 연하장<small>https://340patrolman.github.io/moyeo-geurim/card.html</small></figcaption></figure>
+</main>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
+<script>
+function draw(id,url){ const q=qrcode(0,"M"); q.addData(url); q.make(); document.getElementById(id).innerHTML=q.createSvgTag({cellSize:8,margin:16,scalable:true}); }
+draw("q1","https://340patrolman.github.io/moyeo-geurim/");
+draw("q2","https://340patrolman.github.io/moyeo-geurim/card.html");
+</script>
+</body>
+</html>
