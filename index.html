@@ -10,6 +10,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&family=Noto+Sans+KR:wght@300;400;500&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="feel.css">
 <script src="feel.js"></script>
+<script src="bloom.js"></script>
 <style>
 :root{
   /* 배치: 한 줄기 세로 화보. 색·글꼴 값은 feel.css 가 느낌(모자이크·색감·질감)마다 정한다. */
@@ -43,6 +44,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 .modes button[aria-pressed="true"]{background:var(--ink);color:var(--bg)}
 .regather{display:block;margin:10px 0 0 auto;background:none;border:1px solid var(--line);border-radius:999px;padding:8px 16px;font-size:13px}
 .regather:hover{border-color:var(--ink)}
+.regather.fly{display:table;text-decoration:none;color:inherit;background:var(--ink);color:var(--bg);border-color:var(--ink)}
 
 /* ── 작가 노트 ── */
 .note{background:var(--band);color:var(--band-fg);padding:64px 0}
@@ -53,7 +55,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 
 /* ── 작품 ── */
 .works{padding:64px 0 24px}
-.works > .wrap > h2, .artist-sec h2{font-family:var(--display);font-weight:400;font-size:15px;letter-spacing:.08em;color:var(--celadon);margin-bottom:8px}
+.works > .wrap > h2, .artist-sec h2, .fly-sec h2{font-family:var(--display);font-weight:400;font-size:15px;letter-spacing:.08em;color:var(--celadon);margin-bottom:8px}
 .work{display:grid;grid-template-columns:1fr;gap:18px;padding:36px 0;border-top:1px solid var(--line)}
 .work .stage{display:grid;gap:10px;min-width:0}
 .work .plate{cursor:zoom-in;border:0;padding:0;display:block;width:100%}
@@ -111,6 +113,13 @@ button{font:inherit;color:inherit;cursor:pointer}
   .note{padding:96px 0}
 }
 @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+
+/* ── 그릇 사이를 날며(비행 장면을 끼워 넣은 칸) ── */
+.fly-sec{padding:0 0 56px}
+.fly-box{aspect-ratio:4/5;background:#08090a;border-radius:var(--radius);overflow:hidden}
+.fly-box iframe{width:100%;height:100%;border:0;display:block}
+.fly-sec .cap a{color:var(--accent)}
+@media (min-width:820px){.fly-box{aspect-ratio:16/9}}
 
 /* ── 느낌 공통 ── */
 .top-row{display:flex;justify-content:space-between;align-items:center;gap:10px 16px;flex-wrap:wrap}
@@ -183,13 +192,23 @@ button{font:inherit;color:inherit;cursor:pointer}
           <dd class="small">성신여자대학교 돈암수정캠퍼스 수정관 1층</dd>
         </dl>
         <div class="modes" role="group" aria-label="사진이 나타나는 방식">
+          <button type="button" data-mode="bloom">꽃 붙이기</button>
           <button type="button" data-mode="glaze">색 입히기</button>
           <button type="button" data-mode="light">빛 들이기</button>
           <button type="button" data-mode="shards">조각 모으기</button>
         </div>
         <button class="regather" id="regather" type="button">다시 보기</button>
+        <a class="regather fly" href="flight.html" data-keep>그릇 사이를 날며 보기 →</a>
       </div>
     </div>
+  </div>
+</section>
+
+<section class="fly-sec" id="fly">
+  <div class="wrap">
+    <h2>그릇 사이를 날며</h2>
+    <div class="fly-box"><iframe src="flight.html?embed=1" title="그릇 사이를 낮게 나는 장면" loading="lazy" allowfullscreen></iframe></div>
+    <p class="cap">원본 사진 네 장 · 조명이 왼쪽에서 오른쪽으로 지나갑니다 · <a href="flight.html" data-keep>화면 가득 보기</a></p>
   </div>
 </section>
 
@@ -234,7 +253,7 @@ button{font:inherit;color:inherit;cursor:pointer}
       </div>
     </div>
     <p class="handle">인스타그램 <a href="https://www.instagram.com/leesom_ceramic/" target="_blank" rel="noopener">@leesom_ceramic</a></p>
-    <p class="handle"><a href="card.html" data-keep>이 그릇으로 2027 새해 연하장 보내기</a> · <a href="qr.html" data-keep>QR · 아홉 가지 링크</a></p>
+    <p class="handle"><a href="flight.html" data-keep>그릇 사이를 날며 보기</a> · <a href="card.html" data-keep>이 그릇으로 2027 새해 연하장 보내기</a> · <a href="qr.html" data-keep>QR · 아홉 가지 링크</a></p>
     <p class="proto">시안 안내 · 「원본」 표시는 촬영 원본 파일 4장, 「도록 촬영」 표시는 인쇄된 도록을 다시 찍어 색을 원본 쪽으로 맞춘 사진입니다. 원본 파일을 받으면 같은 자리에 바꿔 넣습니다. 치수는 도록 숫자 그대로이며 단위는 cm 로 적었습니다.</p>
   </div>
 </section>
@@ -315,10 +334,12 @@ WORKS.forEach((w,i)=>{
 /* ── 조각이 모여 그림이 되는 연출 ── */
 const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
 function rng(seed){return ()=>(seed=(seed*1664525+1013904223)>>>0)/4294967296}
-let mode = ({mosaic:"shards", color:"glaze", texture:"light"})[FEEL_T];
-const MODE_KEY = "dorok-mode-"+FEEL_T;
-try{ const m = localStorage.getItem(MODE_KEY); if(["glaze","light","shards"].includes(m)) mode = m; }catch(e){}
-function gather(img){ ({glaze, light, shards})[mode](img); }
+let mode = "bloom";
+const MODE_KEY = "dorok-mode2-"+FEEL_T;
+try{ const m = localStorage.getItem(MODE_KEY); if(["bloom","glaze","light","shards"].includes(m)) mode = m; }catch(e){}
+function gather(img){ ({bloom, glaze, light, shards})[mode](img); }
+/* 꽃 붙이기: 그릇은 그대로, 꽃·잎 조각만 붙는다(bloom.js). 조각 자리를 적어 두지 않은 사진은 빛 들이기로 대신한다. */
+function bloom(img){ if(calm) return; if(!(window.BLOOM && BLOOM.run(img,{pearl:FEEL_T==="texture"?1.4:1}))) light(img); }
 
 /* 무대 준비: 사진 위에 같은 크기 캔버스를 얹는다 */
 function setup(img){

@@ -12,6 +12,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&family=Noto+Sans+KR:wght@300;400;500&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="feel.css">
 <script src="feel.js"></script>
+<script src="bloom.js"></script>
 <style>
 /* 배치: 한 장짜리 연하장. 위에 그릇, 아래에 인사. 느낌(모자이크·색감·질감)에 따라 그릇을 올리는 방식이 달라진다. */
 *{box-sizing:border-box;margin:0;padding:0}
@@ -42,11 +43,21 @@ button,input{font:inherit;color:inherit}
 .row button{border:1px solid var(--fg);background:none;border-radius:8px;padding:10px 14px;cursor:pointer;font-size:14px;white-space:nowrap}
 .msg{font-size:12.5px;color:var(--muted);min-height:1.4em;overflow-wrap:anywhere}
 
-/* 모자이크: 사진이 타일 조각으로 놓인다 */
-:root[data-t="mosaic"] .plate{background:#dedcd3;clip-path:var(--chamfer)}
-:root[data-t="mosaic"] .plate img{display:none}
+/* 그릇을 보여 주는 방식 셋: 꽃 붙이기(기본) · 타일 · 날며 보기 */
+.plate canvas{position:absolute;inset:0;width:100%;height:100%;mix-blend-mode:multiply;pointer-events:none}
+.plate iframe{display:none;width:100%;aspect-ratio:4/3;border:0}
+body[data-view="fly"] .plate iframe{display:block}
+body[data-view="fly"] .plate::before, body[data-view="fly"] .plate::after{display:none}
+.views{display:flex;justify-content:center;gap:2px;padding:3px;border:1px solid var(--line);border-radius:999px;width:max-content;margin:0 auto;font-size:12.5px}
+.views button{border:0;background:none;color:var(--muted);padding:5px 12px;border-radius:999px;cursor:pointer}
+.views button[aria-pressed="true"]{background:var(--fg);color:var(--bg)}
+:root[data-t="color"] .views{border-color:rgba(21,23,26,.28)}
+
+:root[data-t="mosaic"] .plate{clip-path:var(--chamfer)}
+body[data-view="tile"] .plate{background:#dedcd3}
+body[data-view="tile"] .plate img, body[data-view="fly"] .plate img{display:none}
 .tess{display:none}
-:root[data-t="mosaic"] .tess{display:grid;gap:3px;padding:3px}
+body[data-view="tile"] .tess{display:grid;gap:3px;padding:3px}
 .tess i{background-repeat:no-repeat;background-color:#fff;border-radius:1.5px;animation:lay .7s cubic-bezier(.2,.8,.2,1) both}
 @keyframes lay{from{opacity:0;transform:scale(.6) rotate(var(--r))}to{opacity:1;transform:none}}
 :root[data-t="mosaic"] .open{border-radius:0;clip-path:polygon(10px 0,100% 0,100% calc(100% - 10px),calc(100% - 10px) 100%,0 100%,0 10px)}
@@ -76,6 +87,12 @@ button,input{font:inherit;color:inherit}
   <div class="plate" id="plate">
     <img id="pic" src="img/white-narcissus.jpg" width="960" height="690" alt="">
     <div class="tess" id="tess" role="img"></div>
+    <iframe id="fly" title="그릇 사이를 낮게 나는 장면"></iframe>
+  </div>
+  <div class="views" role="group" aria-label="그릇을 보여 주는 방식">
+    <button type="button" data-v="bloom">꽃 붙이기</button>
+    <button type="button" data-v="tile">타일</button>
+    <button type="button" data-v="fly">날며 보기</button>
   </div>
   <div class="picks" role="group" aria-label="연하장에 넣을 그릇">
     <button type="button" data-k="0" style="--c:#8fcbe8" aria-label="흰수선화 합과 접시"></button>
@@ -113,6 +130,10 @@ const T=(window.FEEL&&FEEL.t)||"mosaic";
 const q=new URLSearchParams(location.search);
 let k=Math.min(WORKS.length-1,Math.max(0,parseInt(q.get("w")||"0",10)||0));
 const pic=document.getElementById("pic"), tess=document.getElementById("tess"), btns=[...document.querySelectorAll(".picks button")];
+const fly=document.getElementById("fly"), vbtns=[...document.querySelectorAll(".views button")], FLY_K=[3,1,0,2];
+let view=["bloom","tile","fly"].includes(q.get("v"))?q.get("v"):"bloom";
+function petals(){ if(view==="bloom" && window.BLOOM && !matchMedia("(prefers-reduced-motion: reduce)").matches) BLOOM.run(pic,{pearl:T==="texture"?1.4:1}); }
+pic.addEventListener("load",petals);
 const nameIn=document.getElementById("name"), fromEl=document.getElementById("from"), msg=document.getElementById("msg");
 function rng(seed){return ()=>(seed=(seed*1664525+1013904223)>>>0)/4294967296}
 function layTiles(w){
@@ -126,7 +147,12 @@ function show(){
   const w=WORKS[k], root=document.documentElement.style;
   pic.src=w[0]; pic.width=w[4]; pic.height=w[5]; pic.alt=w[6];
   root.setProperty("--tint",w[2]); root.setProperty("--deep",w[3]);
-  if(T==="mosaic") layTiles(w);
+  document.body.dataset.view=view;
+  vbtns.forEach(b=>b.setAttribute("aria-pressed",b.dataset.v===view));
+  if(view==="tile") layTiles(w);
+  const want = view==="fly" ? "flight.html?embed=1&only=1&k="+FLY_K[k] : "about:blank";
+  if(fly.getAttribute("src")!==want) fly.setAttribute("src",want);
+  if(view==="bloom" && pic.complete && pic.naturalWidth) petals();
   document.getElementById("chips").innerHTML=w[7].map(c=>`<li style="--c:${c}"></li>`).join("");
   document.getElementById("credit").textContent="그릇 · 이소민 〈"+w[1]+"〉";
   btns.forEach((b,i)=>b.setAttribute("aria-pressed",i===k));
@@ -135,11 +161,13 @@ function link(){
   const u=new URL(location.href); u.search=""; u.hash="";
   u.searchParams.set("t",T);
   if(k) u.searchParams.set("w",k);
+  if(view!=="bloom") u.searchParams.set("v",view);
   const n=nameIn.value.trim(); if(n) u.searchParams.set("from",n);
   return u.toString();
 }
 function setFrom(n){ fromEl.textContent = n ? n+" 드림" : ""; }   // textContent 만 쓴다(주소로 들어온 글자를 그대로 태그로 넣지 않음)
 btns.forEach(b=>b.addEventListener("click",()=>{k=+b.dataset.k;show();msg.textContent="";}));
+vbtns.forEach(b=>b.addEventListener("click",()=>{view=b.dataset.v;show();msg.textContent="";}));
 nameIn.addEventListener("input",()=>{setFrom(nameIn.value.trim());msg.textContent="";});
 document.getElementById("copy").addEventListener("click",async()=>{
   const u=link();
