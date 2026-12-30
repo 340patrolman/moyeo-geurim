@@ -147,7 +147,11 @@ function draw(p){
   { const fi=Math.min(1,p/.1), fo=Math.max(0,(p-.92)/.08); fade.style.opacity = Math.max(1-fi*fi*(3-2*fi), fo*fo*(3-2*fo)).toFixed(3); }   // 장면이 천천히 밝아지고 천천히 저문다
   bars[k].style.transform = "scaleX("+p.toFixed(4)+")";
 }
-function go(n){ k=(n+SCENES.length)%SCENES.length; t0=performance.now(); held=0; load(); if(!playing) draw(calm?.9:0.5); }
+/* 도록 안에 끼워져 있고 화면에 보일 때만, 장면이 바뀔 때 도록의 소리에 알려 조명 움직임에 맞춘 낮은 소리를 낸다 */
+let seenNow=false;
+if("IntersectionObserver" in window) new IntersectionObserver(es=>{ seenNow=es[0].isIntersecting; },{threshold:.3}).observe(document.body);
+function sound(){ try{ if(seenNow && playing && parent!==window && parent.MUSIC) parent.MUSIC.cue("fly", DUR); }catch(e){} }
+function go(n){ k=(n+SCENES.length)%SCENES.length; t0=performance.now(); held=0; load(); sound(); if(!playing) draw(calm?.9:0.5); }
 function frame(now){
   if(playing){
     const p=(now-t0)/DUR;
