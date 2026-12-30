@@ -198,6 +198,13 @@
     // 화면을 처음 누를 때 저절로 켠다(전에 꺼 둔 기기는 켜지 않는다). 브라우저는 누르기 전의 소리를 막는다.
     if (armed) { armed = false; start(); }
   }, true);
+  // 누르기뿐 아니라 손을 대거나 떼는 어떤 동작에서도 바로 켠다
+  ["pointerup", "touchend", "keydown"].forEach(function (ev) {
+    document.addEventListener(ev, function (e) {
+      if (!armed || (e.target.closest && e.target.closest("[data-music]"))) return;
+      armed = false; start();
+    }, true);
+  });
   // 화면을 떠나면 멈추고, 돌아오면 켜 둔 경우에만 잇는다
   document.addEventListener("visibilitychange", function () {
     if (!ctx || !on) return;
@@ -207,8 +214,10 @@
   if (!AC) document.documentElement.classList.add("no-music");
   // 자동 보기가 다음 느낌으로 넘어가 화면이 새로 열려도 켜져 있던 소리는 잇는다(브라우저가 막으면 다음에 누를 때 켠다)
   try {
-    if (AC && sessionStorage.getItem("dorok-music-live")) {
-      start();
+    // 소리는 켜진 것이 기본: 열자마자 켜 본다. 브라우저가 허락하는 경우(홈 화면에 설치한 앱, 컴퓨터에서 자주 본 경우 등)에는 바로 나고,
+    // 막는 경우에는 화면에 손이 닿는 첫 순간에 켠다.
+    if (AC && armed) {
+      start(); armed = false;
       setTimeout(function () { if (ctx && ctx.state !== "running") { on = false; clearTimeout(timer); armed = true; paint(); } }, 600);
     }
   } catch (x) {}
@@ -216,14 +225,14 @@
   function hint() {
     if (!AC || !armed || on || !document.body || !document.querySelector("[data-music]")) return;
     var h = document.createElement("div");
-    h.textContent = "화면을 한 번 누르면 소리가 켜집니다 ♪";
+    h.textContent = "화면에 손을 대면 소리가 함께 흐릅니다 ♪";
     h.setAttribute("role", "status");
     h.style.cssText = "position:fixed;left:50%;bottom:74px;transform:translateX(-50%);z-index:60;padding:9px 16px;border-radius:999px;background:rgba(20,22,25,.86);color:#f4f2ec;font-size:13px;white-space:nowrap;pointer-events:none;transition:opacity .8s";
     document.body.appendChild(h);
     var gone = function () { h.style.opacity = "0"; setTimeout(function () { if (h.parentNode) h.parentNode.removeChild(h); }, 900); };
     setTimeout(gone, 9000); document.addEventListener("click", gone, true);
   }
-  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", hint); else setTimeout(hint, 0);
+  setTimeout(hint, 900);
   window.MUSIC = { start: start, stop: stop, cue: cue, isOn: function () { return on; } };
   paint();
 })();
