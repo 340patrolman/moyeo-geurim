@@ -55,6 +55,8 @@ a{color:inherit}
 .ctl{display:flex;gap:6px;flex:none}
 .ctl button{width:44px;height:44px;border-radius:50%;border:1px solid rgba(236,231,221,.28);background:rgba(8,9,10,.45);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);font-size:15px;line-height:1}
 .ctl button:hover{border-color:var(--bone)}
+.ctl #snd.on{background:var(--bone);color:#0b0c0d}
+.embed #snd,.no-music #snd{display:none}
 .embed .top a,.only .bars,.only #prev,.only #next{display:none}
 </style>
 </head>
@@ -82,6 +84,7 @@ a{color:inherit}
     <button type="button" id="prev" aria-label="앞 그릇">‹</button>
     <button type="button" id="play" aria-label="멈춤">Ⅱ</button>
     <button type="button" id="next" aria-label="다음 그릇">›</button>
+    <button type="button" id="snd" data-music aria-label="배경 소리" aria-pressed="false">♪</button>
   </div>
 </footer>
 
@@ -150,7 +153,10 @@ function draw(p){
 /* 도록 안에 끼워져 있고 화면에 보일 때만, 장면이 바뀔 때 도록의 소리에 알려 조명 움직임에 맞춘 낮은 소리를 낸다 */
 let seenNow=false;
 if("IntersectionObserver" in window) new IntersectionObserver(es=>{ seenNow=es[0].isIntersecting; },{threshold:.3}).observe(document.body);
-function sound(){ try{ if(seenNow && playing && parent!==window && parent.MUSIC) parent.MUSIC.cue("fly", DUR); }catch(e){} }
+/* 가득 보기(따로 열었을 때)에는 이 쪽의 소리를 쓴다 */
+if(!new URLSearchParams(location.search).has("embed")){ const m=document.createElement("script"); m.src="music.js"; document.head.appendChild(m); }
+function sound(){ try{ const M=(parent!==window && parent.MUSIC) || window.MUSIC; if(M && playing && (seenNow || M===window.MUSIC)) M.cue("fly", DUR); }catch(e){} }
+{ let first=true; addEventListener("click",()=>{ if(first) setTimeout(()=>{ if(window.MUSIC && MUSIC.isOn()){ first=false; try{ MUSIC.cue("fly", Math.max(4000, DUR-(performance.now()-t0))); }catch(e){} } }, 500); }); }
 function go(n){ k=(n+SCENES.length)%SCENES.length; t0=performance.now(); held=0; load(); sound(); if(!playing) draw(calm?.9:0.5); }
 function frame(now){
   if(playing){
