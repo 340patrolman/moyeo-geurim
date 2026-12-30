@@ -1,0 +1,11 @@
+L,saffron,8,saffron-cups-print,0,520,1768,1220,1,0,430,960,600
+L,iris,13,iris-tray-print,0,300,1873,1500,4,0,410,960,690
+L,sky,19,white-narcissus-close-print,0,250,1921,1700,2,0,430,960,690
+L,two,17,saffron-two-print,0,350,1874,1400,3,170,140,1100,650
+A,saffron,10,wild-rose-print,0,330,1765,1340
+A,saffron,11,narcissus-print,0,130,1872,1540
+A,saffron,12,narcissus-cup-print,250,330,1150,1250
+A,saffron+iris,14,iris-plate-print,0,180,1953,1340
+A,saffron+iris,15,iris-cup-print,480,680,1284,1040
+A,saffron+iris,5,cover-print,0,60,2000,1840
+A,sky,18,white-narcissus-print,0,280,2000,1380

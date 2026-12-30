@@ -1,0 +1,445 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>모여 이루는 그림 화보</title>
+<meta name="claude:search" content="도자 전시 도록을 화면용 화보로 옮긴 시안. 꽃 모자이크 다기 여섯 점을 도록 순서대로 넘겨 보고, 사진을 누르면 돋보기로 색면 조각을 확대해 본다. 밝은 백자빛 바탕에 사진 조각이 모여 그림이 되는 연출이 있다. 디지털 도록, 전시 룩북, 작품 갤러리.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&family=Noto+Sans+KR:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  /* 배치: 한 줄기 세로 화보. 작품마다 유약 빛을 옅게 깐 무대 + 옆에 이름·치수. 흑유색 띠는 작가 노트 한 곳에만. */
+  color-scheme: light;
+  --porcelain:#f2f5f4;   /* 백자 바탕 */
+  --ink:#15171a;         /* 흑유 */
+  --celadon:#2c7a77;     /* 잎 색유 */
+  --sky:#8fcbe8;         /* 청유 */
+  --muted:#596165;
+  --line:rgba(21,23,26,.14);
+  --display:"Gowun Batang","Noto Serif KR","Nanum Myeongjo",Batang,serif;
+  --body:"Noto Sans KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{background:var(--porcelain);color:var(--ink);font-family:var(--body);font-weight:300;line-height:1.75;font-size:16px;overflow-x:hidden;padding-bottom:88px;word-break:keep-all;overflow-wrap:anywhere;-webkit-tap-highlight-color:transparent}
+img{max-width:100%;display:block}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:2px solid var(--celadon);outline-offset:3px}
+.wrap{max-width:1080px;margin:0 auto;padding:0 20px}
+
+/* ── 표지 ── */
+.cover{padding:28px 0 56px}
+.cover .degree{font-size:12.5px;color:var(--muted);letter-spacing:.02em}
+.cover-grid{display:grid;grid-template-columns:1fr;gap:20px;align-items:end;margin-top:18px}
+.plate{position:relative;border-radius:4px;overflow:hidden;background:radial-gradient(120% 90% at 50% 40%,#fff 0%,var(--tint,#e6efed) 100%)}
+.plate img{width:100%;height:auto;mix-blend-mode:multiply}
+.plate canvas{position:absolute;inset:0;width:100%;height:100%;mix-blend-mode:multiply;pointer-events:none}
+.plate.print img{-webkit-mask-image:radial-gradient(115% 115% at 50% 50%,#000 62%,transparent 100%);mask-image:radial-gradient(115% 115% at 50% 50%,#000 62%,transparent 100%)}
+.cover-grid > *{min-width:0}
+.cover-text{text-align:right}
+.cover h1{font-family:var(--display);font-weight:400;font-size:clamp(32px,4.6vw,50px);letter-spacing:.06em;line-height:1.25;text-wrap:balance}
+.cover .artist{font-family:var(--display);font-weight:700;font-size:clamp(22px,5vw,30px);margin-top:14px}
+.cover .kind{font-family:var(--display);color:var(--muted);font-size:15px}
+.cover dl{margin-top:22px;font-size:14px;display:grid;gap:2px}
+.cover dd.small{color:var(--muted);font-size:12.5px}
+.modes{margin-top:22px;display:inline-flex;flex-wrap:wrap;justify-content:flex-end;gap:4px;padding:4px;border:1px solid var(--line);border-radius:999px}
+.modes button{background:none;border:0;border-radius:999px;padding:6px 12px;font-size:13px;color:var(--muted)}
+.modes button[aria-pressed="true"]{background:var(--ink);color:#fff}
+.regather{display:block;margin:10px 0 0 auto;background:none;border:1px solid var(--line);border-radius:999px;padding:8px 16px;font-size:13px}
+.regather:hover{border-color:var(--ink)}
+
+/* ── 작가 노트 ── */
+.note{background:var(--ink);color:#e9eceb;padding:64px 0}
+.note h2{font-family:var(--display);font-weight:400;font-size:15px;letter-spacing:.08em;color:var(--sky)}
+.note .lead{font-family:var(--display);font-size:clamp(20px,4.6vw,28px);line-height:1.7;margin:18px 0 28px;max-width:26em;text-wrap:balance}
+.note p.body{max-width:34em;color:rgba(233,236,235,.78);font-size:15px}
+.note p.body + p.body{margin-top:14px}
+
+/* ── 작품 ── */
+.works{padding:64px 0 24px}
+.works > .wrap > h2, .artist-sec h2{font-family:var(--display);font-weight:400;font-size:15px;letter-spacing:.08em;color:var(--celadon);margin-bottom:8px}
+.work{display:grid;grid-template-columns:1fr;gap:18px;padding:36px 0;border-top:1px solid var(--line)}
+.work .stage{display:grid;gap:10px;min-width:0}
+.work .plate{cursor:zoom-in;border:0;padding:0;display:block;width:100%}
+.more{display:grid;grid-template-columns:1fr;gap:14px;margin-top:8px}
+.more figure{min-width:0}
+.cap{font-size:12px;color:var(--muted);margin-top:4px}
+.work .info{min-width:0}
+.work .no{font-family:var(--display);font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums}
+.work h3{font-family:var(--display);font-weight:400;font-size:clamp(24px,5.4vw,32px);line-height:1.35;margin:4px 0 14px;text-wrap:balance}
+.dims{list-style:none;display:grid;gap:6px;font-size:14px;font-variant-numeric:tabular-nums}
+.dims li{display:flex;justify-content:space-between;gap:16px;border-bottom:1px dotted var(--line);padding-bottom:6px}
+.dims span:first-child{color:var(--muted)}
+.src{margin-top:14px;font-size:12px;color:var(--muted)}
+.src b{font-weight:500;color:var(--celadon)}
+
+/* ── 작가 ── */
+.artist-sec{padding:56px 0}
+.artist-sec .name{font-family:var(--display);font-size:28px;margin-bottom:22px}
+.artist-sec .name small{font-size:17px;color:var(--muted);margin-left:8px}
+.cv{display:grid;gap:28px}
+.cv h4{font-weight:500;font-size:13px;margin-bottom:8px}
+.cv ul{list-style:none;display:grid;gap:5px;font-size:14.5px}
+.cv li{display:grid;grid-template-columns:52px 1fr;gap:8px}
+.cv li span:first-child{color:var(--muted);font-variant-numeric:tabular-nums}
+.handle{margin-top:26px;font-size:14px}
+.handle a{color:var(--celadon)}
+.proto{margin-top:36px;padding-top:16px;border-top:1px solid var(--line);font-size:12.5px;color:var(--muted);max-width:44em}
+
+/* ── 아래 고정 메뉴 ── */
+.tabs{position:fixed;left:50%;bottom:14px;transform:translateX(-50%);z-index:20;display:flex;gap:4px;padding:6px;border-radius:999px;background:rgba(21,23,26,.9);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+.tabs a{color:rgba(255,255,255,.72);text-decoration:none;font-size:13px;padding:8px 16px;border-radius:999px;white-space:nowrap}
+.tabs a.on{background:#fff;color:var(--ink);font-weight:500}
+
+/* ── 확대 보기 ── */
+.viewer{position:fixed;inset:0;z-index:50;background:var(--porcelain);display:none;flex-direction:column}
+.viewer.open{display:flex}
+.viewer header{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 16px;border-bottom:1px solid var(--line)}
+.viewer .vt{font-family:var(--display);font-size:16px}
+.viewer .vs{font-size:12px;color:var(--muted)}
+.viewer .close{border:1px solid var(--line);background:#fff;border-radius:999px;padding:7px 14px;font-size:13px}
+.vstage{flex:1;position:relative;display:flex;align-items:center;justify-content:center;overflow:hidden;touch-action:none;cursor:crosshair;min-height:0}
+.vstage img{max-width:96%;max-height:96%;object-fit:contain;user-select:none;-webkit-user-drag:none}
+.lens{position:absolute;width:190px;height:190px;border-radius:50%;border:2px solid #fff;box-shadow:0 10px 30px rgba(0,0,0,.3),0 0 0 1px rgba(21,23,26,.4);background-repeat:no-repeat;background-color:#fff;pointer-events:none;display:none}
+.viewer footer{padding:10px 16px 16px;font-size:12.5px;color:var(--muted);text-align:center;border-top:1px solid var(--line)}
+
+@media (min-width:820px){
+  .cover{padding:56px 0 80px}
+  .cover-grid{grid-template-columns:1.5fr 1fr;gap:48px}
+  .work{grid-template-columns:1.55fr 1fr;gap:48px;padding:56px 0;align-items:start}
+  .work .info{position:sticky;top:32px}
+  .more{grid-template-columns:1fr 1fr}
+  .more figure:last-child:nth-child(odd){grid-column:1/-1}
+  .work:nth-of-type(even) .stage{order:2}
+  .cv{grid-template-columns:1fr 1.4fr}
+  .note{padding:96px 0}
+}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+
+<section class="cover" id="top">
+  <div class="wrap">
+    <p class="degree">성신여자대학교 일반대학원 공예학과 석사학위청구전</p>
+    <div class="cover-grid">
+      <div class="plate" style="--tint:#dfecea">
+        <img class="mosaic" id="coverImg" src="img/iris.jpg" width="960" height="690" alt="붓꽃 1인 다기세트. 청자빛 둥근 다반 위에 흑유 다관, 찻잔, 차 접시가 놓여 있다.">
+      </div>
+      <div class="cover-text">
+        <h1>모여 이루는 그림</h1>
+        <p class="artist">Lee So Min</p>
+        <p class="kind">Ceramics Exhibition</p>
+        <dl>
+          <dd>2026. 12. 22. tue – 12. 27. sun</dd>
+          <dd>가온갤러리</dd>
+          <dd class="small">성신여자대학교 돈암수정캠퍼스 수정관 1층</dd>
+        </dl>
+        <div class="modes" role="group" aria-label="사진이 나타나는 방식">
+          <button type="button" data-mode="glaze">색 입히기</button>
+          <button type="button" data-mode="light">빛 들이기</button>
+          <button type="button" data-mode="shards">조각 모으기</button>
+        </div>
+        <button class="regather" id="regather" type="button">다시 보기</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="note" id="note">
+  <div class="wrap">
+    <h2>모여 이루는 그림</h2>
+    <p class="lead">작은 색의 조각들이 모여 하나의 꽃을 이루고, 꽃을 품은 기물들이 어우러져 하나의 찻자리를 이룬다.</p>
+    <p class="body">모자이크는 작은 단위의 조각들을 모아 하나의 큰 무늬나 회화를 완성하는 기법을 말한다. 이는 고대부터 건축물과 입체 공간을 장식하는 데 널리 활용되어 왔으며, 개별적인 조각들이 모여 하나의 형상을 이루는 과정에서 독특한 장식적 효과를 만들어 낸다. 각각의 조각은 독립적인 형태와 색을 지니면서도 서로 연결되어 하나의 이미지를 완성한다.</p>
+    <p class="body">본 연구는 이러한 모자이크의 장식적, 구조적 특징에 주목하여 평면적인 회화나 건축 공간에서 주로 접해 온 모자이크를 일상에서 자연스럽게 사용하는 기물의 표면에 적용했다. 꽃의 형상을 작은 단위의 색면으로 분할하고 재구성하여 여러 형태의 조각들이 모여 완성되는 하나의 이미지로 표현하고, 색유와 발수 효과를 통해 모자이크의 구조적 특징을 재현했다.</p>
+  </div>
+</section>
+
+<section class="works" id="works">
+  <div class="wrap">
+    <h2>작품 · 도록 수록 순서</h2>
+    <div id="workList"></div>
+  </div>
+</section>
+
+<section class="artist-sec" id="artist">
+  <div class="wrap">
+    <h2>작가</h2>
+    <p class="name">이소민<small>Lee So Min</small></p>
+    <div class="cv">
+      <div>
+        <h4>학력</h4>
+        <ul>
+          <li><span>2026</span><span>성신여자대학교 일반대학원 공예학과 도자전공 수료</span></li>
+          <li><span>2024</span><span>성신여자대학교 공예과 도자전공 졸업</span></li>
+        </ul>
+      </div>
+      <div>
+        <h4>전시</h4>
+        <ul>
+          <li><span>2026</span><span>인사1010갤러리, 〈여름조각〉, 서울</span></li>
+          <li><span></span><span>제42회 성신도예가회전, 경인미술관, 서울</span></li>
+          <li><span>2025</span><span>백자의 여름 기획전 〈함과 합〉, 양구백자박물관</span></li>
+          <li><span>2024</span><span>공예트렌드페어, 코엑스, 서울</span></li>
+          <li><span>2023</span><span>kcdf갤러리 〈열:음〉, 서울</span></li>
+        </ul>
+      </div>
+    </div>
+    <p class="handle">인스타그램 <a href="https://www.instagram.com/leesom_ceramic/" target="_blank" rel="noopener">@leesom_ceramic</a></p>
+    <p class="proto">시안 안내 · 「원본」 표시는 촬영 원본 파일 4장, 「도록 촬영」 표시는 인쇄된 도록을 다시 찍어 색을 원본 쪽으로 맞춘 사진입니다. 원본 파일을 받으면 같은 자리에 바꿔 넣습니다. 치수는 도록 숫자 그대로이며 단위는 cm 로 적었습니다.</p>
+  </div>
+</section>
+
+<nav class="tabs" aria-label="화보 안에서 이동">
+  <a href="#top" class="on">표지</a>
+  <a href="#note">노트</a>
+  <a href="#works">작품</a>
+  <a href="#artist">작가</a>
+</nav>
+
+<div class="viewer" id="viewer" role="dialog" aria-modal="true" aria-label="작품 확대 보기">
+  <header>
+    <div><div class="vt" id="vTitle"></div><div class="vs" id="vSrc"></div></div>
+    <button class="close" id="vClose" type="button">닫기</button>
+  </header>
+  <div class="vstage" id="vStage"><img id="vImg" alt=""><div class="lens" id="lens"></div></div>
+  <footer>사진 위를 누른 채 움직이면 돋보기가 따라옵니다</footer>
+</div>
+
+<script>
+/* 도록 수록 순서 그대로. 치수 숫자는 도록 표기, 단위만 cm. */
+const WORKS = [
+  { title:"샤프란 잔과 숙우", tint:"#e9e7f1",
+    dims:[["숙우","8.5×7.5×8.5"],["잔","5.2×5.5"],["잔받침","9.7×4.5×1.5"]],
+    shots:[["img/saffron-cups.jpg","원본",960,600],["img/saffron-cups-print.jpg","도록 촬영",1400,966]],
+    alt:"흑유 잔 두 점과 숙우. 보랏빛 샤프란 꽃이 색면 조각으로 올라가 있다." },
+  { title:"붉은 찔레꽃 티세트", tint:"#f3e9e8",
+    dims:[["잔","Ø7.5×8.1"],["다과접시","17×10.7×1.9"],["티인퓨저","4.7×4.4×4"],["티레스트","Ø7.8×2.9"]],
+    shots:[["img/wild-rose-print.jpg","도록 촬영",1400,1063]],
+    alt:"흑유 잔과 다과접시에 분홍 찔레꽃, 뒤쪽에 흰 티인퓨저와 티레스트." },
+  { title:"수선화 잔과 다과접시", tint:"#f2efdf",
+    dims:[["잔","Ø6.5×11"],["다과접시","15×10×1.9"]],
+    shots:[["img/narcissus-print.jpg","도록 촬영",1400,1152],["img/narcissus-cup-print.jpg","도록 촬영",1150,1250]],
+    alt:"노란 수선화가 놓인 흑유 긴 잔과 네모 다과접시, 앞에 나무 젓가락." },
+  { title:"붓꽃 1인 다기세트", tint:"#dfecea",
+    dims:[["다관","11×6.5×8"],["찻잔","Ø4.5×4.2"],["잔받침","Ø8×1.5"],["다과접시","Ø12×2"]],
+    shots:[["img/iris.jpg","원본",960,690],["img/iris-tray-print.jpg","도록 촬영",1400,1121],["img/iris-plate-print.jpg","도록 촬영",1400,961],["img/iris-cup-print.jpg","도록 촬영",1284,1040],["img/cover-print.jpg","도록 표지",1400,1288]],
+    alt:"청자빛 다반 위 흑유 다관과 찻잔, 푸른 붓꽃 모자이크." },
+  { title:"샤프란 2인 다기세트", tint:"#e2eff6",
+    dims:[["다관","12.3×8.5×6.4"],["찻잔","Ø7.3×4.4"],["퇴수기","Ø10.1×4.6"]],
+    shots:[["img/saffron-two.jpg","원본",1100,650],["img/saffron-two-print.jpg","도록 촬영",1400,1046]],
+    alt:"하늘빛 다관이 흑유 퇴수기 위에 놓이고, 굽 높은 찻잔 두 점 안쪽에 샤프란 꽃." },
+  { title:"흰수선화 합과 접시", tint:"#dceef7",
+    dims:[["합","Ø14×7.5"],["접시","Ø19×3.5"]],
+    shots:[["img/white-narcissus.jpg","원본",960,690],["img/white-narcissus-close-print.jpg","도록 촬영",1400,1239],["img/white-narcissus-print.jpg","도록 촬영",1400,966]],
+    alt:"하늘빛 접시 위에 둥근 합. 흰 수선화가 뚜껑에서 접시 가장자리로 이어진다." }
+];
+
+const list = document.getElementById("workList");
+WORKS.forEach((w,i)=>{
+  const [src,kind,W,H] = w.shots[0];
+  const art = document.createElement("article");
+  art.className = "work";
+  art.innerHTML = `
+    <div class="stage">
+      <button type="button" class="plate ${kind==="원본"?"":"print"}" style="--tint:${w.tint}" data-w="${i}" data-s="0" aria-label="${w.title} 확대 보기">
+        <img class="mosaic" src="${src}" width="${W}" height="${H}" alt="${w.alt}" loading="lazy">
+      </button>
+      <p class="cap">${kind}</p>
+      ${w.shots.length>1?`<div class="more">${w.shots.map((s,j)=>j?`<figure><button type="button" class="plate print" style="--tint:${w.tint}" data-w="${i}" data-s="${j}" aria-label="${w.title} 사진 ${j+1} 확대 보기"><img class="mosaic" src="${s[0]}" width="${s[2]}" height="${s[3]}" alt="${w.title} 다른 각도" loading="lazy"></button><figcaption class="cap">${s[1]}</figcaption></figure>`:"").join("")}</div>`:""}
+    </div>
+    <div class="info">
+      <p class="no">${String(i+1).padStart(2,"0")} / ${String(WORKS.length).padStart(2,"0")}</p>
+      <h3>${w.title}</h3>
+      <ul class="dims">${w.dims.map(d=>`<li><span>${d[0]}</span><span>${d[1]} cm</span></li>`).join("")}</ul>
+      <p class="src">사진 <b>${w.shots.length}장</b> · 누르면 크게 보입니다</p>
+    </div>`;
+  list.appendChild(art);
+});
+
+/* ── 조각이 모여 그림이 되는 연출 ── */
+const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
+function rng(seed){return ()=>(seed=(seed*1664525+1013904223)>>>0)/4294967296}
+let mode = "glaze";
+try{ const m = localStorage.getItem("dorok-mode"); if(["glaze","light","shards"].includes(m)) mode = m; }catch(e){}
+function gather(img){ ({glaze, light, shards})[mode](img); }
+
+/* 무대 준비: 사진 위에 같은 크기 캔버스를 얹는다 */
+function setup(img){
+  if(calm || img._busy || !img.complete || !img.naturalWidth) return null;
+  const r = img.getBoundingClientRect();
+  if(r.width<10) return null;
+  img._busy = true;
+  const dpr = Math.min(devicePixelRatio||1, 2);
+  const cv = document.createElement("canvas");
+  const W = cv.width = Math.round(r.width*dpr), H = cv.height = Math.round(r.height*dpr);
+  img.parentElement.appendChild(cv); img.style.visibility="hidden";
+  return {cv, ctx:cv.getContext("2d"), W, H, small:r.width<500,
+    done(){ img.style.visibility=""; cv.remove(); img._busy=false; }};
+}
+
+/* 색 입히기: 초벌처럼 빛바랜 그림에 색유가 조각조각 번져 간다 */
+function glaze(img){
+  const s = setup(img); if(!s) return;
+  const {ctx,W,H} = s;
+  const bisque = document.createElement("canvas"); bisque.width=W; bisque.height=H;
+  const b = bisque.getContext("2d");
+  b.drawImage(img,0,0,W,H);
+  b.globalCompositeOperation="saturation"; b.fillStyle="#808080"; b.fillRect(0,0,W,H);
+  b.globalCompositeOperation="source-over"; b.globalAlpha=.42; b.fillStyle="#fff"; b.fillRect(0,0,W,H);
+  const rand = rng(img.src.length*613+11);
+  const cols = s.small?12:18, rows = Math.max(6, Math.round(cols*H/W));
+  const cw = W/cols, ch = H/rows, P=[];
+  for(let y=0;y<=rows;y++){P[y]=[];for(let x=0;x<=cols;x++){
+    P[y][x]=[x*cw+((x&&x<cols)?(rand()-.5)*cw*.75:0), y*ch+((y&&y<rows)?(rand()-.5)*ch*.75:0)];}}
+  const ox=W*.5, oy=H*.58, far=Math.hypot(Math.max(ox,W-ox),Math.max(oy,H-oy)), T=[];
+  for(let y=0;y<rows;y++)for(let x=0;x<cols;x++){
+    const a=P[y][x],c1=P[y][x+1],c=P[y+1][x+1],d=P[y+1][x];
+    for(const t of (rand()<.5?[[a,c1,c],[a,c,d]]:[[a,c1,d],[c1,c,d]])){
+      const cx=(t[0][0]+t[1][0]+t[2][0])/3, cy=(t[0][1]+t[1][1]+t[2][1])/3;
+      T.push({t, delay:Math.hypot(cx-ox,cy-oy)/far*.62+rand()*.14});
+    }
+  }
+  const D=2800, t0=performance.now();
+  (function frame(now){
+    const p=(now-t0)/D;
+    if(p>=1){ s.done(); return; }
+    ctx.globalAlpha=1; ctx.clearRect(0,0,W,H); ctx.drawImage(bisque,0,0);
+    for(const q of T){
+      let k=(p-q.delay)/.22; if(k<=0) continue; if(k>1)k=1;
+      ctx.save(); ctx.globalAlpha=k*k*(3-2*k);
+      ctx.beginPath(); ctx.moveTo(q.t[0][0],q.t[0][1]); ctx.lineTo(q.t[1][0],q.t[1][1]); ctx.lineTo(q.t[2][0],q.t[2][1]); ctx.closePath(); ctx.clip();
+      ctx.drawImage(img,0,0,W,H); ctx.restore();
+    }
+    requestAnimationFrame(frame);
+  })(t0);
+}
+
+/* 빛 들이기: 어두운 전시장에 조명이 켜지듯 가운데서 빛이 퍼진다 */
+function light(img){
+  const s = setup(img); if(!s) return;
+  const {ctx,W,H} = s, cx=W*.5, cy=H*.55, far=Math.hypot(W,H)*.75;
+  const D=2600, t0=performance.now();
+  (function frame(now){
+    const p=(now-t0)/D;
+    if(p>=1){ s.done(); return; }
+    const e=p*p*(3-2*p), R=far*e;
+    ctx.clearRect(0,0,W,H); ctx.drawImage(img,0,0,W,H);
+    const g=ctx.createRadialGradient(cx,cy,R*.35,cx,cy,R+W*.12);
+    g.addColorStop(0,"rgba(21,23,26,0)"); g.addColorStop(1,`rgba(21,23,26,${.94*(1-e*e)})`);
+    ctx.fillStyle=g; ctx.fillRect(0,0,W,H);
+    requestAnimationFrame(frame);
+  })(t0);
+}
+
+/* 조각 모으기: 흩어진 조각이 날아와 붙는다 */
+function shards(img){
+  if(calm || img._busy || !img.complete || !img.naturalWidth) return;
+  const box = img.parentElement, r = img.getBoundingClientRect();
+  if(r.width<10) return;
+  img._busy = true;
+  const dpr = Math.min(devicePixelRatio||1, 2);
+  const cv = document.createElement("canvas");
+  const W = cv.width = Math.round(r.width*dpr), H = cv.height = Math.round(r.height*dpr);
+  const ctx = cv.getContext("2d");
+  const rand = rng(img.src.length*977+7);
+  const cols = r.width<500?9:13, rows = Math.max(5, Math.round(cols*H/W));
+  const cw = W/cols, ch = H/rows, P=[];
+  for(let y=0;y<=rows;y++){P[y]=[];for(let x=0;x<=cols;x++){
+    const jx = (x&&x<cols)?(rand()-.5)*cw*.7:0, jy=(y&&y<rows)?(rand()-.5)*ch*.7:0;
+    P[y][x]=[x*cw+jx,y*ch+jy];}}
+  const T=[];
+  for(let y=0;y<rows;y++)for(let x=0;x<cols;x++){
+    const a=P[y][x],b=P[y][x+1],c=P[y+1][x+1],d=P[y+1][x];
+    const tris = rand()<.5?[[a,b,c],[a,c,d]]:[[a,b,d],[b,c,d]];
+    for(const t of tris){
+      const cx=(t[0][0]+t[1][0]+t[2][0])/3, cy=(t[0][1]+t[1][1]+t[2][1])/3;
+      const ang=rand()*6.283, dist=(.35+rand()*.9)*Math.max(W,H);
+      T.push({t,cx,cy,dx:Math.cos(ang)*dist,dy:Math.sin(ang)*dist,rot:(rand()-.5)*5,delay:rand()*.45});
+    }
+  }
+  box.appendChild(cv); img.style.visibility="hidden";
+  const D=2100, t0=performance.now();
+  (function frame(now){
+    const p=(now-t0)/D;
+    ctx.clearRect(0,0,W,H);
+    if(p>=1){ img.style.visibility=""; cv.remove(); img._busy=false; return; }
+    for(const s of T){
+      let k=(p-s.delay)/.55; if(k<=0) continue; if(k>1)k=1;
+      const e=1-Math.pow(1-k,3), q=1-e;
+      ctx.save(); ctx.globalAlpha=Math.min(1,k*2.5);
+      ctx.translate(s.cx+s.dx*q, s.cy+s.dy*q); ctx.rotate(s.rot*q); ctx.translate(-s.cx,-s.cy);
+      ctx.beginPath(); ctx.moveTo(s.t[0][0],s.t[0][1]); ctx.lineTo(s.t[1][0],s.t[1][1]); ctx.lineTo(s.t[2][0],s.t[2][1]); ctx.closePath(); ctx.clip();
+      ctx.drawImage(img,0,0,W,H); ctx.restore();
+    }
+    requestAnimationFrame(frame);
+  })(t0);
+}
+const coverImg = document.getElementById("coverImg");
+if(coverImg.complete) gather(coverImg); else coverImg.addEventListener("load",()=>gather(coverImg),{once:true});
+document.getElementById("regather").addEventListener("click",()=>gather(coverImg));
+const modeBtns=[...document.querySelectorAll(".modes button")];
+function showMode(){ modeBtns.forEach(b=>b.setAttribute("aria-pressed", b.dataset.mode===mode)); }
+modeBtns.forEach(b=>b.addEventListener("click",()=>{
+  mode=b.dataset.mode; try{localStorage.setItem("dorok-mode",mode)}catch(e){}
+  showMode(); gather(coverImg);
+}));
+showMode();
+if("IntersectionObserver" in window && !calm){
+  const io = new IntersectionObserver(es=>es.forEach(e=>{
+    if(!e.isIntersecting) return;
+    io.unobserve(e.target);
+    const im=e.target;
+    if(im.complete) gather(im); else im.addEventListener("load",()=>gather(im),{once:true});
+  }),{threshold:.12});
+  document.querySelectorAll("#workList img.mosaic").forEach(im=>io.observe(im));
+}
+
+/* ── 확대 보기 + 돋보기 ── */
+const viewer=document.getElementById("viewer"), vImg=document.getElementById("vImg"), lens=document.getElementById("lens"), vStage=document.getElementById("vStage");
+let lastFocus=null;
+function openViewer(wi,si){
+  const w=WORKS[wi], s=w.shots[si];
+  vImg.src=s[0]; vImg.alt=w.alt;
+  document.getElementById("vTitle").textContent=w.title;
+  document.getElementById("vSrc").textContent=s[1]==="원본"?"촬영 원본":s[1]==="도록 표지"?"도록 표지를 다시 찍은 사진":"도록을 다시 찍은 사진";
+  lens.style.backgroundImage=`url("${s[0]}")`; lens.style.display="none";
+  lastFocus=document.activeElement;
+  viewer.classList.add("open"); document.body.style.overflow="hidden";
+  document.getElementById("vClose").focus();
+}
+function closeViewer(){viewer.classList.remove("open");document.body.style.overflow="";if(lastFocus)lastFocus.focus()}
+list.addEventListener("click",e=>{const b=e.target.closest("button[data-w]");if(b)openViewer(+b.dataset.w,+b.dataset.s)});
+document.getElementById("vClose").addEventListener("click",closeViewer);
+addEventListener("keydown",e=>{if(e.key==="Escape"&&viewer.classList.contains("open"))closeViewer()});
+const ZOOM=2.6;
+function moveLens(e){
+  const ir=vImg.getBoundingClientRect(), sr=vStage.getBoundingClientRect();
+  const x=e.clientX-ir.left, y=e.clientY-ir.top;
+  if(x<0||y<0||x>ir.width||y>ir.height){lens.style.display="none";return}
+  const L=lens.offsetWidth||190, lift=e.pointerType==="touch"?L*.62:0;
+  lens.style.display="block";
+  lens.style.left=(e.clientX-sr.left-L/2)+"px";
+  lens.style.top=(e.clientY-sr.top-L/2-lift)+"px";
+  lens.style.backgroundSize=`${ir.width*ZOOM}px ${ir.height*ZOOM}px`;
+  lens.style.backgroundPosition=`${-(x*ZOOM-L/2)}px ${-(y*ZOOM-L/2)}px`;
+}
+vStage.addEventListener("pointerdown",e=>{vStage.setPointerCapture(e.pointerId);moveLens(e)});
+vStage.addEventListener("pointermove",e=>{if(e.pointerType==="mouse"||e.buttons)moveLens(e)});
+vStage.addEventListener("pointerleave",()=>lens.style.display="none");
+vStage.addEventListener("pointerup",e=>{if(e.pointerType!=="mouse")lens.style.display="none"});
+
+/* ── 아래 메뉴: 지금 보는 곳 표시 ── */
+const tabLinks=[...document.querySelectorAll(".tabs a")];
+const secs=tabLinks.map(a=>document.querySelector(a.getAttribute("href")));
+function markTab(){
+  const y=scrollY+innerHeight*.4; let k=0;
+  secs.forEach((s,i)=>{if(s.offsetTop<=y)k=i});
+  tabLinks.forEach((a,i)=>a.classList.toggle("on",i===k));
+}
+addEventListener("scroll",markTab,{passive:true}); markTab();
+</script>
+</body>
+</html>
