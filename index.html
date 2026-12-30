@@ -73,6 +73,12 @@ button{font:inherit;color:inherit;cursor:pointer}
 .work{display:grid;grid-template-columns:1fr;gap:18px;padding:36px 0;border-top:1px solid var(--line)}
 .work .stage{display:grid;gap:10px;min-width:0}
 .work .plate{cursor:zoom-in;border:0;padding:0;display:block;width:100%}
+/* 눌러 보라는 표시: 사진마다 은근히 숨 쉬듯 깜빡이고, 한 번 누른 사진에서는 사라진다 */
+.work .plate:not(.touched)::after{content:"눌러 보세요";position:absolute;left:10px;bottom:10px;z-index:4;padding:6px 12px 6px 28px;border-radius:999px;font-family:var(--body);font-size:12px;line-height:1.4;color:#f4f2ec;
+  background:radial-gradient(circle at 14px 50%,#fff 0 3px,rgba(255,255,255,.35) 3.5px 6px,transparent 6.5px),rgba(20,22,25,.6);animation:nudge 2.8s ease-in-out infinite;pointer-events:none}
+.work .more .plate:not(.touched)::after{content:"";padding:0;width:28px;height:28px;left:6px;bottom:6px}
+@keyframes nudge{0%,100%{opacity:.5;transform:scale(1)}50%{opacity:1;transform:scale(1.06)}}
+@media (prefers-reduced-motion:reduce){.work .plate::after{animation:none!important}}
 .more{display:grid;grid-template-columns:1fr;gap:14px;margin-top:8px}
 .more figure{min-width:0}
 .cap{font-size:12px;color:var(--muted);margin-top:4px}
@@ -398,7 +404,7 @@ WORKS.forEach((w,i)=>{
       <h3>${w.title}</h3>
       <ul class="dims">${w.dims.map(d=>`<li><span>${d[0]}</span><span>${d[1]} cm</span></li>`).join("")}</ul>
       <ul class="chips" aria-label="이 작품의 유약 빛">${w.pal.map(c=>`<li style="--c:${c}"></li>`).join("")}</ul>
-      <p class="src">사진 <b>${w.shots.length}장</b> · 누르면 크게 보입니다</p>
+      <p class="src">사진 <b>${w.shots.length}장</b> · 사진을 눌러 보세요, 크게 다가갑니다</p>
     </div>`;
   list.appendChild(art);
 });
@@ -647,7 +653,7 @@ function openViewer(wi,si,fx){
   vShot=s; fitViewer(); playOnce(w,si,fx);
 }
 function closeViewer(){stopTour();vStage.style.opacity="1";calmViewer();vStage.querySelectorAll("canvas").forEach(c=>c.remove());vImg.style.visibility="";vImg._busy=false;viewer.classList.remove("open");document.body.style.overflow="";if(lastFocus)lastFocus.focus()}
-list.addEventListener("click",e=>{const b=e.target.closest("button[data-w]");if(b)openViewer(+b.dataset.w,+b.dataset.s)});
+list.addEventListener("click",e=>{const b=e.target.closest("button[data-w]");if(b)b.classList.add("touched"),openViewer(+b.dataset.w,+b.dataset.s)});
 document.getElementById("vClose").addEventListener("click",closeViewer);
 addEventListener("keydown",e=>{if(e.key==="Escape"&&viewer.classList.contains("open"))closeViewer()});
 const ZOOM=2.6;
