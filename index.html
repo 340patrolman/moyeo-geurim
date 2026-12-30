@@ -168,7 +168,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 
 /* ── 질감: 어두운 전시장, 그릇 위에만 떨어지는 빛, 유약의 윤기 ── */
 :root[data-t="texture"] .plate::after{content:"";position:absolute;inset:0;z-index:2;pointer-events:none;background:radial-gradient(78% 72% at 50% 46%,transparent 50%,rgba(17,18,19,.84) 100%)}
-:root[data-t="texture"] .plate::before{content:"";position:absolute;inset:0;z-index:3;pointer-events:none;mix-blend-mode:screen;transition:background-position .2s;background:radial-gradient(36% 36% at var(--mx,32%) var(--my,26%),rgba(255,255,255,.24),transparent 70%)}
+:root[data-t="texture"] .plate::before{content:"";position:absolute;inset:0;z-index:3;pointer-events:none;mix-blend-mode:screen;background:radial-gradient(30% 34% at var(--mx,32%) var(--my,26%),rgba(255,255,255,.36),transparent 72%),linear-gradient(100deg,transparent calc(var(--mx,32%) - 22%),rgba(255,255,255,.1) var(--mx,32%),transparent calc(var(--mx,32%) + 16%))}
 :root[data-t="texture"] .cover h1{letter-spacing:.16em;font-size:clamp(28px,4vw,44px)}
 :root[data-t="texture"] .cover .artist{font-weight:400;letter-spacing:.12em;color:var(--accent)}
 :root[data-t="texture"] .work h3{letter-spacing:.06em}
@@ -212,6 +212,7 @@ button{font:inherit;color:inherit;cursor:pointer}
           <button type="button" data-mode="shards">조각 모으기</button>
         </div>
         <button class="regather" id="regather" type="button">다시 보기</button>
+        <button class="regather" id="tourBtn" type="button">여섯 점 자동으로 보기</button>
         <a class="regather fly" href="flight.html" data-keep>그릇 사이를 날며 보기 →</a>
       </div>
     </div>
@@ -222,7 +223,7 @@ button{font:inherit;color:inherit;cursor:pointer}
   <div class="wrap">
     <h2>그릇 사이를 날며</h2>
     <div class="fly-box"><iframe src="flight.html?embed=1" title="그릇 사이를 낮게 나는 장면" loading="lazy" allowfullscreen></iframe></div>
-    <p class="cap">원본 사진 네 장 · 조명이 왼쪽에서 오른쪽으로 지나갑니다 · <a href="flight.html" data-keep>화면 가득 보기</a></p>
+    <p class="cap">작품 네 점 · 조명이 왼쪽에서 오른쪽으로 지나갑니다 · <a href="flight.html" data-keep>화면 가득 보기</a></p>
   </div>
 </section>
 
@@ -272,7 +273,7 @@ button{font:inherit;color:inherit;cursor:pointer}
       <div class="qr-box" id="endQr" aria-hidden="true"></div>
       <p><b>이 도록을 QR 로 전하기</b><span>카메라로 비추면 지금 보는 느낌 그대로 열립니다.</span><a id="endUrl"></a></p>
     </div>
-    <p class="proto">시안 안내 · 「원본」 표시는 촬영 원본 파일 4장, 「도록 촬영」 표시는 인쇄된 도록을 다시 찍어 색을 원본 쪽으로 맞춘 사진입니다. 원본 파일을 받으면 같은 자리에 바꿔 넣습니다. 치수는 도록 숫자 그대로이며 단위는 cm 로 적었습니다.</p>
+    <p class="proto">시안 안내 · 치수는 도록 숫자 그대로이며 단위는 cm 로 적었습니다.</p>
   </div>
 </section>
 
@@ -334,10 +335,9 @@ WORKS.forEach((w,i)=>{
       <button type="button" class="plate ${kind==="원본"?"":"print"}" style="--tint:${w.tint}" data-w="${i}" data-s="0" aria-label="${w.title} 확대 보기">
         <img class="mosaic" src="${src}" width="${W}" height="${H}" alt="${w.alt}" loading="lazy">
       </button>
-      <p class="cap">${kind}</p>
       <div class="macro" aria-hidden="true">${w.focus.map(f=>`<span style="background-image:url('${src}');background-position:${macroPos(f[0])}% ${macroPos(f[1])}%"></span>`).join("")}</div>
       <p class="cap macro-cap">가까이 · 유약의 윤기와 색면의 경계</p>
-      ${w.shots.length>1?`<div class="more">${w.shots.map((s,j)=>j?`<figure><button type="button" class="plate print" style="--tint:${w.tint}" data-w="${i}" data-s="${j}" aria-label="${w.title} 사진 ${j+1} 확대 보기"><img class="mosaic" src="${s[0]}" width="${s[2]}" height="${s[3]}" alt="${w.title} 다른 각도" loading="lazy"></button><figcaption class="cap">${s[1]}</figcaption></figure>`:"").join("")}</div>`:""}
+      ${w.shots.length>1?`<div class="more">${w.shots.map((s,j)=>j?`<figure><button type="button" class="plate print" style="--tint:${w.tint}" data-w="${i}" data-s="${j}" aria-label="${w.title} 사진 ${j+1} 확대 보기"><img class="mosaic" src="${s[0]}" width="${s[2]}" height="${s[3]}" alt="${w.title} 다른 각도" loading="lazy"></button></figure>`:"").join("")}</div>`:""}
     </div>
     <div class="info">
       <p class="no">${String(i+1).padStart(2,"0")} / ${String(WORKS.length).padStart(2,"0")}</p>
@@ -512,6 +512,17 @@ if("IntersectionObserver" in window && !calm){
 /* ── 확대 보기 + 돋보기 ── */
 const viewer=document.getElementById("viewer"), vImg=document.getElementById("vImg"), lens=document.getElementById("lens"), vStage=document.getElementById("vStage");
 let lastFocus=null;
+/* 자동으로 보기: 처음 열었을 때 여섯 점을 차례로 크게 띄워 조각이 붙어 완성되는 모습을 한 번씩 보여 주고 닫는다. 그 뒤로는 골라서 본다. */
+let tourAt=-1, tourTimer=0;
+function stopTour(){ clearTimeout(tourTimer); tourAt=-1; }
+function tourStep(i){
+  clearTimeout(tourTimer);
+  if(i>=WORKS.length){ closeViewer(); return; }
+  tourAt=i; shown.delete(WORKS[i].shots[0][0]);
+  vStage.querySelectorAll("canvas").forEach(c=>c.remove()); vImg.style.visibility=""; vImg._busy=false;
+  openViewer(i,0);
+  tourTimer=setTimeout(()=>tourStep(i+1), calm ? 3200 : 7800);
+}
 /* 크게 볼 때: 꽃이 있는 자리로 바짝 다가간 채 자개 조각이 붙어 작품이 완성되고, 다 붙으면 물러나 전체를 보여 준다. 사진마다 한 번만.
    폰(세로 화면)에서는 사진이 작게 보이므로 더 바짝 다가간다. 꽃 자리를 적어 두지 않은 사진은 사진 조각이 모이는 것으로 대신한다. */
 const vFit=document.getElementById("vFit"), shown=new Set();
@@ -539,14 +550,14 @@ function openViewer(wi,si){
   const w=WORKS[wi], s=w.shots[si];
   vImg.src=s[0]; vImg.alt=w.alt;
   document.getElementById("vTitle").textContent=w.title;
-  document.getElementById("vSrc").textContent=s[1]==="원본"?"촬영 원본":s[1]==="도록 표지"?"도록 표지를 다시 찍은 사진":"도록을 다시 찍은 사진";
+  document.getElementById("vSrc").textContent = tourAt>=0 ? "자동으로 보는 중 · "+(tourAt+1)+" / "+WORKS.length+" · 닫기를 누르면 멈춥니다" : "";
   lens.style.backgroundImage=`url("${s[0]}")`; lens.style.display="none";
-  lastFocus=document.activeElement;
+  if(!viewer.classList.contains("open")) lastFocus=document.activeElement;
   viewer.classList.add("open"); document.body.style.overflow="hidden";
   document.getElementById("vClose").focus();
   vShot=s; fitViewer(); playOnce(w,si);
 }
-function closeViewer(){calmViewer();vStage.querySelectorAll("canvas").forEach(c=>c.remove());vImg.style.visibility="";vImg._busy=false;viewer.classList.remove("open");document.body.style.overflow="";if(lastFocus)lastFocus.focus()}
+function closeViewer(){stopTour();calmViewer();vStage.querySelectorAll("canvas").forEach(c=>c.remove());vImg.style.visibility="";vImg._busy=false;viewer.classList.remove("open");document.body.style.overflow="";if(lastFocus)lastFocus.focus()}
 list.addEventListener("click",e=>{const b=e.target.closest("button[data-w]");if(b)openViewer(+b.dataset.w,+b.dataset.s)});
 document.getElementById("vClose").addEventListener("click",closeViewer);
 addEventListener("keydown",e=>{if(e.key==="Escape"&&viewer.classList.contains("open"))closeViewer()});
@@ -570,6 +581,14 @@ vStage.addEventListener("pointerup",e=>{if(e.pointerType!=="mouse")lens.style.di
 /* 주소에 ?view=작품,사진 (0부터) 을 주면 그 사진을 크게 연 채로 시작한다 */
 { const hv=new URLSearchParams(location.search).get("view");
   if(hv){ const [a,b]=hv.split(",").map(n=>parseInt(n,10)||0); if(WORKS[a] && WORKS[a].shots[b]) openViewer(a,b); } }
+
+document.getElementById("tourBtn").addEventListener("click",()=>tourStep(0));
+/* 이 기기에서 처음 열었을 때만 저절로 시작한다(주소로 특정 사진을 열었을 때는 하지 않는다) */
+{ let seen=false; try{ seen=!!localStorage.getItem("dorok-tour"); }catch(e){}
+  if(!seen && !calm && !new URLSearchParams(location.search).has("view")){
+    try{ localStorage.setItem("dorok-tour","1"); }catch(e){}
+    addEventListener("load",()=>setTimeout(()=>{ if(!viewer.classList.contains("open")) tourStep(0); }, 1600));
+  } }
 
 /* ── 도록 끝 QR: 지금 느낌의 도록 주소 ── */
 { const url="https://340patrolman.github.io/moyeo-geurim/?t="+FEEL_T, a=document.getElementById("endUrl"), box=document.getElementById("endQr");
